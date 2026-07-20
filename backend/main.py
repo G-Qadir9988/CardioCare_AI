@@ -6,6 +6,10 @@ import numpy as np
 import os
 from google import genai
 from google.genai import types
+from dotenv import load_dotenv
+
+# Server start hote hi sabse pehle .env file load hogi
+load_dotenv()
 
 app = FastAPI(
     title="CardioCare AI Production Server",
@@ -18,14 +22,15 @@ app = FastAPI(
 # -----------------------------------------------------------------
 MODEL_PATH = os.path.join("..", "ml-core", "cardiocare_xgb_model.pkl")
 
-# Initialize Gemini Client (It will automatically look for your GEMINI_API_KEY env variable)
+# Initialize Gemini Client (Yeh automatically background mein loaded GEMINI_API_KEY ko pick karega)
 try:
     ai_client = genai.Client()
-    print("[+] Gemini Live Assistant interface successfully initialized.")
+    print("[+] Gemini Live Assistant interface successfully initialized from environment!")
 except Exception as e:
     ai_client = None
     print(f"[-] Warning: Gemini Client initialization failed: {str(e)}")
 
+# XGBoost model artifact ko memory mein load karein
 try:
     if os.path.exists(MODEL_PATH):
         model = joblib.load(MODEL_PATH)
@@ -118,7 +123,7 @@ def chat_with_assistant(payload: ChatRequest):
         raise HTTPException(status_code=503, detail="Gemini AI service integration layer is offline.")
     
     try:
-        # Prompt Engineering: Anchor the AI to behave as a professional cardio-health advisor
+        # Prompt Engineering: AI ko professional cardio advisor banayein
         system_instruction = (
             "You are CardioCare AI Assistant, an expert conversational healthcare advisor. "
             "Your purpose is to explain cardiovascular health, diet, exercise, and lifestyle habits clearly. "
