@@ -57,10 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Stack(
                     children: [
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.notifications_none_rounded, size: 28),
-                      ),
+                      // Update in home_screen.dart:
+             IconButton(
+              onPressed: () {
+    // Navigates to Alerts & Notifications screen
+          Navigator.pushNamed(context, '/notifications');
+        },
+       icon: const Icon(Icons.notifications_none_rounded, size: 28),
+          ),
                       Positioned(
                         right: 8,
                         top: 8,
@@ -246,29 +250,88 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+// 4. Quick Actions Title
+const Text(
+  'Quick Actions',
+  style: TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+    color: Color(0xFF0F172A),
+  ),
+),
+const SizedBox(height: 16),
 
-              // 4. Quick Actions Title
-              const Text(
-                'Quick Actions',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 16),
+// Quick Action Icons Grid with Navigation
+Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    // 1. Add Data -> AddHealthDataScreen
+    GestureDetector(
+      onTap: () {
+        Navigator.pushNamed(context, '/add_data');
+      },
+      child: _buildQuickAction(
+        Icons.add_circle_outline,
+        'Add Data',
+        const Color(0xFFE6FFFA),
+        const Color(0xFF00B5D8),
+      ),
+    ),
 
-              // Quick Action Icons Grid
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildQuickAction(Icons.add_circle_outline, 'Add Data', const Color(0xFFE6FFFA), const Color(0xFF00B5D8)),
-                  _buildQuickAction(Icons.analytics_outlined, 'AI Analysis', const Color(0xFFEBF8FF), const Color(0xFF3182CE)),
-                  _buildQuickAction(Icons.assignment_outlined, 'Reports', const Color(0xFFFFFAF0), const Color(0xFFDD6B20)),
-                  _buildQuickAction(Icons.chat_bubble_outline, 'AI Assistant', const Color(0xFFF3E8FF), const Color(0xFF805AD5)),
-                  _buildQuickAction(Icons.medical_services_outlined, 'Emergency', const Color(0xFFFF5252).withValues(alpha: 0.1), Colors.redAccent),
-                ],
-              ),
+    // 2. AI Analysis -> ChatScreen
+    GestureDetector(
+      onTap: () {
+        Navigator.pushReplacementNamed(context, '/chat');
+      },
+      child: _buildQuickAction(
+        Icons.analytics_outlined,
+        'AI Analysis',
+        const Color(0xFFEBF8FF),
+        const Color(0xFF3182CE),
+      ),
+    ),
+
+    // 3. Reports -> HistoryScreen
+    GestureDetector(
+      onTap: () {
+        Navigator.pushReplacementNamed(context, '/history');
+      },
+      child: _buildQuickAction(
+        Icons.assignment_outlined,
+        'Reports',
+        const Color(0xFFFFFAF0),
+        const Color(0xFFDD6B20),
+      ),
+    ),
+
+    // 4. AI Assistant -> ChatScreen
+    GestureDetector(
+      onTap: () {
+        Navigator.pushReplacementNamed(context, '/chat');
+      },
+      child: _buildQuickAction(
+        Icons.chat_bubble_outline,
+        'AI Assistant',
+        const Color(0xFFF3E8FF),
+        const Color(0xFF805AD5),
+      ),
+    ),
+
+    // 5. Emergency -> Notifications / Emergency Alert Screen
+    GestureDetector(
+      onTap: () {
+        Navigator.pushNamed(context, '/notifications');
+      },
+      child: _buildQuickAction(
+        Icons.medical_services_outlined,
+        'Emergency',
+        const Color(0xFFFF5252).withValues(alpha: 0.1),
+        Colors.redAccent,
+      ),
+    ),
+  ],
+),
+            
             ],
           ),
         ),

@@ -6,7 +6,9 @@ import 'screens/home_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/education_screen.dart';
-import 'screens/profile_screen.dart'; // <-- Import Profile Screen
+import 'screens/profile_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'screens/add_health_data_screen.dart'; // <-- Import Add Health Data Screen
 
 void main() {
   runApp(const CardioCareApp());
@@ -32,7 +34,9 @@ class CardioCareApp extends StatelessWidget {
         '/history': (context) => const HistoryScreen(),
         '/chat': (context) => const ChatScreen(),
         '/education': (context) => const EducationScreen(),
-        '/profile': (context) => const ProfileScreen(), // <-- Added Profile Route
+        '/profile': (context) => const ProfileScreen(),
+        '/notifications': (context) => const NotificationsScreen(),
+        '/add_data': (context) => const AddHealthDataScreen(), // <-- Added Route
       },
     );
   }
