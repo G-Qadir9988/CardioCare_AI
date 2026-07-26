@@ -13,10 +13,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   // Sample data points for Weekly vs Monthly views
   final List<double> weeklyPoints = [110, 96, 119, 104, 98, 113, 131];
-  final List<String> weeklyLabels = ['14 May', '15 May', '16 May', '17 May', '18 May', '19 May', '20 May'];
+  final List<String> weeklyLabels = [
+    '14 May',
+    '15 May',
+    '16 May',
+    '17 May',
+    '18 May',
+    '19 May',
+    '20 May'
+  ];
 
   final List<double> monthlyPoints = [105, 112, 118, 125, 110, 115, 128];
-  final List<String> monthlyLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'];
+  final List<String> monthlyLabels = [
+    'Week 1',
+    'Week 2',
+    'Week 3',
+    'Week 4',
+    'Week 5',
+    'Week 6',
+    'Week 7'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +55,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     onPressed: () {
                       Navigator.pushReplacementNamed(context, '/home');
                     },
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF0F172A)),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 20,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                   const Text(
                     'Health History',
@@ -49,7 +69,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       color: Color(0xFF0F172A),
                     ),
                   ),
-                  const SizedBox(width: 40), // Balance layout
+                  const SizedBox(width: 40), // Balance layout alignment
                 ],
               ),
               const SizedBox(height: 20),
@@ -66,16 +86,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   child: DropdownButton<String>(
                     value: selectedMetric,
                     isExpanded: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF0F172A)),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF0F172A),
+                    ),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0F172A),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'Blood Pressure', child: Text('Blood Pressure')),
-                      DropdownMenuItem(value: 'Heart Rate', child: Text('Heart Rate')),
-                      DropdownMenuItem(value: 'Blood Sugar', child: Text('Blood Sugar')),
+                      DropdownMenuItem(
+                          value: 'Blood Pressure', child: Text('Blood Pressure')),
+                      DropdownMenuItem(
+                          value: 'Heart Rate', child: Text('Heart Rate')),
+                      DropdownMenuItem(
+                          value: 'Blood Sugar', child: Text('Blood Sugar')),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -109,7 +135,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: isWeeklySelected ? const Color(0xFF0082FB) : Colors.transparent,
+                            color: isWeeklySelected
+                                ? const Color(0xFF0082FB)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -118,7 +146,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: isWeeklySelected ? Colors.white : Colors.grey.shade600,
+                              color: isWeeklySelected
+                                  ? Colors.white
+                                  : Colors.grey.shade600,
                             ),
                           ),
                         ),
@@ -135,7 +165,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: !isWeeklySelected ? const Color(0xFF0082FB) : Colors.transparent,
+                            color: !isWeeklySelected
+                                ? const Color(0xFF0082FB)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -144,7 +176,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: !isWeeklySelected ? Colors.white : Colors.grey.shade600,
+                              color: !isWeeklySelected
+                                  ? Colors.white
+                                  : Colors.grey.shade600,
                             ),
                           ),
                         ),
@@ -185,7 +219,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       children: currentLabels
                           .map((label) => Text(
                                 label,
-                                style: const TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.w500),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ))
                           .toList(),
                     ),
@@ -214,6 +252,42 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ],
           ),
         ),
+      ),
+
+      // 6. Bottom Navigation Bar
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 1, // History tab index selected
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.pushReplacementNamed(context, '/home');
+          }
+        },
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF0082FB),
+        unselectedItemColor: Colors.grey,
+        showUnselectedLabels: true,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_filled),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_outlined),
+            label: 'History',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_outlined),
+            label: 'Chat',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.account_box_outlined),
+            label: 'Education',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }
@@ -244,7 +318,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   color: const Color(0xFFE6FFFA),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.favorite_outline_rounded, color: Color(0xFF00B5D8), size: 22),
+                child: const Icon(
+                  Icons.favorite_outline_rounded,
+                  color: Color(0xFF00B5D8),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 14),
               Column(
@@ -281,7 +359,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
             ],
           ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF0082FB)),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: Color(0xFF0082FB),
+          ),
         ],
       ),
     );
@@ -347,7 +428,7 @@ class LineChartPainter extends CustomPainter {
     // Draw chart line
     canvas.drawPath(path, linePaint);
 
-    // Draw nodes
+    // Draw circular nodes
     for (var point in points) {
       canvas.drawCircle(point, 5, nodeFillPaint);
       canvas.drawCircle(point, 5, nodeOutlinePaint);
