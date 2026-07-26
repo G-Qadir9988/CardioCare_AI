@@ -275,40 +275,45 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       // 5. Bottom Navigation Bar
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF0082FB),
-        unselectedItemColor: Colors.grey,
-        showUnselectedLabels: true,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_filled),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            label: 'History',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_outlined),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.account_box_outlined),
-            label: 'Education',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
-        ],
-      ),
+   bottomNavigationBar: BottomNavigationBar(
+  currentIndex: _selectedIndex,
+  onTap: (index) {
+    if (index == 1) {
+      // Navigate to History Screen
+      Navigator.pushReplacementNamed(context, '/history');
+    } else {
+      setState(() {
+        _selectedIndex = index;
+      });
+    }
+  },
+  type: BottomNavigationBarType.fixed,
+  selectedItemColor: const Color(0xFF0082FB),
+  unselectedItemColor: Colors.grey,
+  showUnselectedLabels: true,
+  items: const [
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home_filled),
+      label: 'Home',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.calendar_month_outlined),
+      label: 'History',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.chat_outlined),
+      label: 'Chat',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.account_box_outlined),
+      label: 'Education',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.person_outline),
+      label: 'Profile',
+    ),
+  ],
+),
     );
   }
 
