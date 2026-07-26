@@ -76,7 +76,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
               // 2. Metric Selector Dropdown
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -97,7 +98,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     items: const [
                       DropdownMenuItem(
-                          value: 'Blood Pressure', child: Text('Blood Pressure')),
+                          value: 'Blood Pressure',
+                          child: Text('Blood Pressure')),
                       DropdownMenuItem(
                           value: 'Heart Rate', child: Text('Heart Rate')),
                       DropdownMenuItem(
@@ -257,11 +259,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
       // 6. Bottom Navigation Bar
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1, // History tab index selected
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushReplacementNamed(context, '/home');
-          }
-        },
+        // In BottomNavigationBar onTap:
+onTap: (index) {
+  if (index == 0) {
+    Navigator.pushReplacementNamed(context, '/home');
+  } else if (index == 1) {
+    Navigator.pushReplacementNamed(context, '/history');
+  } else if (index == 2) {
+    Navigator.pushReplacementNamed(context, '/chat');
+  } else if (index == 3) {
+    Navigator.pushReplacementNamed(context, '/education');
+  } else if (index == 4) {
+    Navigator.pushReplacementNamed(context, '/profile'); // Navigates to Profile
+  }
+},
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF0082FB),
         unselectedItemColor: Colors.grey,

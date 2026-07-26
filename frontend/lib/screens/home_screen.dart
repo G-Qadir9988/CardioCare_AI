@@ -277,16 +277,22 @@ class _HomeScreenState extends State<HomeScreen> {
       // 5. Bottom Navigation Bar
    bottomNavigationBar: BottomNavigationBar(
   currentIndex: _selectedIndex,
-  onTap: (index) {
-    if (index == 1) {
-      // Navigate to History Screen
-      Navigator.pushReplacementNamed(context, '/history');
-    } else {
-      setState(() {
-        _selectedIndex = index;
-      });
-    }
-  },
+
+  ///////////////////////////////////////updayte bottom  navigation bar
+  // In BottomNavigationBar onTap:
+onTap: (index) {
+  if (index == 0) {
+    Navigator.pushReplacementNamed(context, '/home');
+  } else if (index == 1) {
+    Navigator.pushReplacementNamed(context, '/history');
+  } else if (index == 2) {
+    Navigator.pushReplacementNamed(context, '/chat');
+  } else if (index == 3) {
+    Navigator.pushReplacementNamed(context, '/education');
+  } else if (index == 4) {
+    Navigator.pushReplacementNamed(context, '/profile'); // Navigates to Profile
+  }
+},
   type: BottomNavigationBarType.fixed,
   selectedItemColor: const Color(0xFF0082FB),
   unselectedItemColor: Colors.grey,
