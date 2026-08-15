@@ -8,7 +8,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
+  final int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -279,17 +279,18 @@ Row(
     ),
 
     // 2. AI Analysis -> ChatScreen
-    GestureDetector(
-      onTap: () {
-        Navigator.pushReplacementNamed(context, '/chat');
-      },
-      child: _buildQuickAction(
-        Icons.analytics_outlined,
-        'AI Analysis',
-        const Color(0xFFEBF8FF),
-        const Color(0xFF3182CE),
-      ),
-    ),
+    // Under Quick Actions in home_screen.dart:
+GestureDetector(
+  onTap: () {
+    Navigator.pushNamed(context, '/ai_prediction'); // Navigates to AI Prediction Result Screen
+  },
+  child: _buildQuickAction(
+    Icons.analytics_outlined,
+    'AI Analysis',
+    const Color(0xFFEBF8FF),
+    const Color(0xFF3182CE),
+  ),
+),
 
     // 3. Reports -> HistoryScreen
     GestureDetector(
