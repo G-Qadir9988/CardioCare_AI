@@ -15,7 +15,7 @@ lightgbm>=3.3.0
 
 # Neural networks
 tensorflow>=2.7.0
-keras>=2.6.0
+# (keras removed — tf.keras already bundled with tensorflow, avoids version conflicts)
 
 # Hyperparameter tuning
 hyperopt>=0.14.0
@@ -25,7 +25,7 @@ ydata-profiling>=4.0.0
 
 # Production serialization
 joblib>=1.1.0
-pickle5>=0.0.11
+# (pickle5 removed — pickle is Python stdlib, no install needed on Python 3.8+)
 
 # Jupyter
 jupyter>=1.0.0
