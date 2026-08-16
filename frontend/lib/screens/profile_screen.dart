@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'services/user_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -9,6 +10,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final int _selectedIndex = 4;
+  final UserService _userService = UserService();
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -151,24 +153,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 12),
 
                   // User Info
-                  const Text(
-                    'Ali Hassan',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.3,
+                    StreamBuilder<UserModel?>(
+                      stream: _userService.currentUserStream,
+                      builder: (context, snapshot) {
+                        final name = snapshot.data?.fullName ?? 'User';
+                        final email = snapshot.data?.email ?? 'Loading...';
+
+                        return Column(
+                          children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              email,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'alihassan@gmail.com',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
                   const SizedBox(height: 10),
 
                   // Status Chip

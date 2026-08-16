@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -22,7 +25,7 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _agreedToTerms = false;
   bool _isLoading = false;
 
-  void _handleSignup() async {
+ void _handleSignup() async {
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -36,25 +39,100 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
 
-      await Future.delayed(const Duration(milliseconds: 1200));
-
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFF0F172A),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            content: const Row(
-              children: [
-                Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
-                SizedBox(width: 10),
-                Text("Account created successfully!"),
-              ],
-            ),
-          ),
+      try {
+        // 1. Create User in Firebase Auth
+        UserCredential userCredential = await FirebaseAuth.instance
+            .createUserWithEmailAndPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
         );
-        Navigator.pushReplacementNamed(context, '/home');
+
+        User? user = userCredential.user;
+
+        if (user != null) {
+          // 2. Send official Verification Link to the actual mailbox
+          await user.sendEmailVerification();
+
+          // 3. Store user record in Firestore with isVerified: false
+          await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+            'uid': user.uid,
+            'fullName': _nameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'age': int.parse(_ageController.text.trim()),
+            'gender': _selectedGender,
+            'isVerified': false,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+          // 4. Sign out immediately so unverified sessions cannot access the app
+          await FirebaseAuth.instance.signOut();
+
+          if (mounted) {
+            setState(() => _isLoading = false);
+
+            // 5. Alert user to verify before logging in
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (ctx) => AlertDialog(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                title: const Row(
+                  children: [
+                    Icon(Icons.mark_email_read_rounded, color: Color(0xFF0082FB)),
+                    SizedBox(width: 10),
+                    Text("Verify Email", style: TextStyle(fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                content: Text(
+                  "A verification email has been sent to ${_emailController.text.trim()}.\n\nPlease open your inbox, click the verification link, and then log in.",
+                  style: const TextStyle(fontSize: 14, height: 1.4),
+                ),
+                actions: [
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0082FB),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Navigator.pushReplacementNamed(context, '/login');
+                    },
+                    child: const Text("Go to Login", style: TextStyle(color: Colors.white)),
+                  ),
+                ],
+              ),
+            );
+          }
+        }
+      } on FirebaseAuthException catch (e) {
+        setState(() => _isLoading = false);
+        String errorMessage = "Sign up failed: ${e.message ?? e.code}";
+        if (e.code == 'email-already-in-use') {
+          errorMessage = "This email is already registered.";
+        } else if (e.code == 'weak-password') {
+          errorMessage = "Password is too weak.";
+        } else if (e.code == 'invalid-email') {
+          errorMessage = "The email address is not valid.";
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFFEF4444),
+              content: Text(errorMessage),
+            ),
+          );
+        }
+      } catch (e) {
+        setState(() => _isLoading = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFFEF4444),
+              content: Text("Error: ${e.toString()}"),
+            ),
+          );
+        }
       }
     }
   }
@@ -155,6 +233,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 14),
 
                   // 2. Email Address
+                 // 2. Email Address
                   _buildInputField(
                     controller: _emailController,
                     hintText: 'Email Address',
@@ -164,9 +243,10 @@ class _SignupScreenState extends State<SignupScreen> {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter your email';
                       }
-                      final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                      // Requires at least 3 characters before the '@', followed by valid domain & TLD
+                      final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]{3,}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
                       if (!emailRegex.hasMatch(value.trim())) {
-                        return 'Enter a valid email (e.g. user@gmail.com)';
+                        return 'Enter a valid email (e.g. name@gmail.com)';
                       }
                       return null;
                     },

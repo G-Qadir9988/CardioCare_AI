@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'services/user_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
+  
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   final int _selectedIndex = 0;
+  final UserService _userService = UserService();
 
   @override
   Widget build(BuildContext context) {
@@ -55,32 +58,40 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Icon(Icons.smart_toy_outlined, color: primaryBlue, size: 24),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Hello, Ali 👋',
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: primaryNavy,
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Good morning! Take care of your heart 💙',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.blueGrey.shade600,
-                            ),
-                          ),
-                        ],
+                      StreamBuilder<UserModel?>(
+                stream: _userService.currentUserStream,
+                builder: (context, snapshot) {
+                  final fullName = snapshot.data?.fullName ?? 'User';
+                  final firstName = fullName.trim().split(' ').first;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hello, $firstName 👋',
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Good morning! Take care of your heart 💙',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.blueGrey.shade600,
+                        ),
                       ),
                     ],
-                  ),
+                  );
+                },
+              ),
+            ],
+          ),
+                 
                   // Notification Button with Badge
                   Stack(
                     clipBehavior: Clip.none,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -40,19 +42,54 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     super.dispose();
   }
 
-  void _handleLogin() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _isLoading = true);
+ void _handleLogin() async {
+  if (_formKey.currentState?.validate() ?? false) {
+    setState(() => _isLoading = true);
 
-      // Simulate API authentication call
-      await Future.delayed(const Duration(milliseconds: 1200));
+    try {
+      UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
+
+      User? user = userCredential.user;
+
+      // Reload to fetch the latest emailVerified status from Firebase
+      await user?.reload();
+      user = FirebaseAuth.instance.currentUser;
+
+      if (user != null && !user.emailVerified) {
+        await FirebaseAuth.instance.signOut();
+        setState(() => _isLoading = false);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFFEF4444),
+              content: const Text("Email not verified! Please check your inbox and verify your email first."),
+              action: SnackBarAction(
+                label: "Resend",
+                textColor: Colors.white,
+                onPressed: () async {
+                  await userCredential.user?.sendEmailVerification();
+                },
+              ),
+            ),
+          );
+        }
+        return;
+      }
 
       if (mounted) {
         setState(() => _isLoading = false);
         Navigator.pushReplacementNamed(context, '/home');
       }
+    } on FirebaseAuthException catch (e) {
+      setState(() => _isLoading = false);
+      // Handle auth errors...
     }
   }
+}
 
   void _handleForgotPassword() {
     showModalBottomSheet(
