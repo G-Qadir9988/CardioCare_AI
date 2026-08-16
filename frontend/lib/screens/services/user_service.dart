@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -7,6 +9,7 @@ class UserModel {
   final String email;
   final int age;
   final String gender;
+  final String? profileBase64; // Stored Base64 image string
 
   UserModel({
     required this.uid,
@@ -14,6 +17,7 @@ class UserModel {
     required this.email,
     required this.age,
     required this.gender,
+    this.profileBase64,
   });
 
   factory UserModel.fromMap(Map<String, dynamic> map, String id) {
@@ -23,6 +27,7 @@ class UserModel {
       email: map['email'] ?? '',
       age: map['age'] ?? 0,
       gender: map['gender'] ?? 'Not Specified',
+      profileBase64: map['profileBase64'],
     );
   }
 }
@@ -31,7 +36,6 @@ class UserService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Stream current logged-in user profile in real-time
   Stream<UserModel?> get currentUserStream {
     final user = _auth.currentUser;
     if (user == null) return Stream.value(null);
@@ -42,14 +46,15 @@ class UserService {
     });
   }
 
-  // Fetch once asynchronously
-  Future<UserModel?> getCurrentUserProfile() async {
+  // Convert image bytes to Base64 and save in Firestore (100% Free)
+  Future<void> saveProfileImageBase64(Uint8List imageBytes) async {
     final user = _auth.currentUser;
-    if (user == null) return null;
+    if (user == null) return;
 
-    final doc = await _firestore.collection('users').doc(user.uid).get();
-    if (!doc.exists || doc.data() == null) return null;
+    final String base64String = base64Encode(imageBytes);
 
-    return UserModel.fromMap(doc.data()!, doc.id);
+    await _firestore.collection('users').doc(user.uid).update({
+      'profileBase64': base64String,
+    });
   }
 }

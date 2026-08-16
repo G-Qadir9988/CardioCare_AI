@@ -1,4 +1,7 @@
+import 'dart:convert';
+import 'dart:typed_data'; // <-- ADD THIS LINE
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'services/user_service.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -11,6 +14,44 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final int _selectedIndex = 4;
   final UserService _userService = UserService();
+  bool _isUploadingImage = false;
+  Future<void> _pickAndUploadImage() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 256,
+      maxHeight: 256,
+      imageQuality: 60,
+    );
+
+    if (pickedFile != null) {
+      setState(() => _isUploadingImage = true);
+      try {
+        final bytes = await pickedFile.readAsBytes();
+        await _userService.saveProfileImageBase64(bytes);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Color(0xFF10B981),
+              content: Text("Profile picture updated!"),
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFFEF4444),
+              content: Text("Failed to update picture: ${e.toString()}"),
+            ),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isUploadingImage = false);
+      }
+    }
+  }
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -34,7 +75,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text("Cancel", style: TextStyle(color: Colors.grey.shade700)),
+            child:
+                Text("Cancel", style: TextStyle(color: Colors.grey.shade700)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -44,9 +86,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Text("Logout", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Text("Logout",
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -70,7 +115,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // -------------------------------------------------------------
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(top: 50, bottom: 32, left: 20, right: 20),
+              padding: const EdgeInsets.only(
+                  top: 50, bottom: 32, left: 20, right: 20),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -113,94 +159,140 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 20),
 
                   // Avatar with Edit Button
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.6), width: 2.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 12,
+                  // Avatar with Edit Button
+                  StreamBuilder<UserModel?>(
+                    stream: _userService.currentUserStream,
+                    builder: (context, snapshot) {
+                      final String? base64Img = snapshot.data?.profileBase64;
+                      final Uint8List? imageBytes =
+                          (base64Img != null && base64Img.isNotEmpty)
+                              ? base64Decode(base64Img)
+                              : null;
+
+                      return GestureDetector(
+                        onTap: _isUploadingImage ? null : _pickAndUploadImage,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF00E5FF)
+                                      .withValues(alpha: 0.6),
+                                  width: 2.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.2),
+                                    blurRadius: 12,
+                                  ),
+                                ],
+                              ),
+                              child: CircleAvatar(
+                                radius: 46,
+                                backgroundColor: Colors.white,
+                                backgroundImage: imageBytes != null
+                                    ? MemoryImage(imageBytes)
+                                    : null,
+                                child: _isUploadingImage
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2.5),
+                                      )
+                                    : (imageBytes == null
+                                        ? const Icon(
+                                            Icons.person_rounded,
+                                            size: 54,
+                                            color: Color(0xFF0A4D68),
+                                          )
+                                        : null),
+                              ),
+                            ),
+                            Positioned(
+                              right: 2,
+                              bottom: 2,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF00E5FF),
+                                  shape: BoxShape.circle,
+                                  border:
+                                      Border.all(color: Colors.white, width: 2),
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 14,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        child: const CircleAvatar(
-                          radius: 46,
-                          backgroundColor: Colors.white,
-                          child: Icon(Icons.person_rounded, size: 54, color: Color(0xFF0A4D68)),
-                        ),
-                      ),
-                      Positioned(
-                        right: 2,
-                        bottom: 2,
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF00E5FF),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: const Icon(Icons.camera_alt_rounded, size: 14, color: Color(0xFF0F172A)),
-                        ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 12),
 
                   // User Info
-                    StreamBuilder<UserModel?>(
-                      stream: _userService.currentUserStream,
-                      builder: (context, snapshot) {
-                        final name = snapshot.data?.fullName ?? 'User';
-                        final email = snapshot.data?.email ?? 'Loading...';
+                  StreamBuilder<UserModel?>(
+                    stream: _userService.currentUserStream,
+                    builder: (context, snapshot) {
+                      final name = snapshot.data?.fullName ?? 'User';
+                      final email = snapshot.data?.email ?? 'Loading...';
 
-                        return Column(
-                          children: [
-                            Text(
-                              name,
-                              style: const TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.3,
-                              ),
+                      return Column(
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: -0.3,
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              email,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontWeight: FontWeight.w400,
-                              ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            email,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w400,
                             ),
-                          ],
-                        );
-                      },
-                    ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                   const SizedBox(height: 10),
 
                   // Status Chip
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25)),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.verified_user_rounded, color: Color(0xFF00E5FF), size: 13),
+                        Icon(Icons.verified_user_rounded,
+                            color: Color(0xFF00E5FF), size: 13),
                         SizedBox(width: 5),
                         Text(
                           "Verified Patient",
-                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -244,7 +336,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       iconColor: const Color(0xFF0D9488),
                       iconBg: const Color(0xFFE6FFFA),
                       title: 'Medical History',
-                      onTap: () => Navigator.pushReplacementNamed(context, '/history'),
+                      onTap: () =>
+                          Navigator.pushReplacementNamed(context, '/history'),
                     ),
                     _buildDivider(),
                     _buildMenuItem(
@@ -306,7 +399,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.white,
         selectedItemColor: primaryBlue,
         unselectedItemColor: Colors.grey.shade500,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        selectedLabelStyle:
+            const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
         unselectedLabelStyle: const TextStyle(fontSize: 12),
         elevation: 12,
         onTap: (index) {
@@ -389,15 +483,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title,
                   style: TextStyle(
                     fontSize: 14.5,
-                    fontWeight: isDestructive ? FontWeight.bold : FontWeight.w600,
-                    color: isDestructive ? const Color(0xFFEF4444) : const Color(0xFF0F172A),
+                    fontWeight:
+                        isDestructive ? FontWeight.bold : FontWeight.w600,
+                    color: isDestructive
+                        ? const Color(0xFFEF4444)
+                        : const Color(0xFF0F172A),
                   ),
                 ),
               ),
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: isDestructive ? const Color(0xFFEF4444).withValues(alpha: 0.6) : Colors.grey.shade400,
+                color: isDestructive
+                    ? const Color(0xFFEF4444).withValues(alpha: 0.6)
+                    : Colors.grey.shade400,
               ),
             ],
           ),

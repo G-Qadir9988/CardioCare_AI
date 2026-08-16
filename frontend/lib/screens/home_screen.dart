@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'services/user_service.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,114 +34,129 @@ class _HomeScreenState extends State<HomeScreen> {
               // 1. HEADER (Profile & Notifications)
               // -------------------------------------------------------------
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: primaryBlue.withValues(alpha: 0.3),
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primaryBlue.withValues(alpha: 0.12),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const CircleAvatar(
-                          radius: 22,
-                          backgroundColor: Color(0xFFE2E8F0),
-                          child: Icon(Icons.smart_toy_outlined, color: primaryBlue, size: 24),
-                        ),
-                      ),
-                      StreamBuilder<UserModel?>(
-                stream: _userService.currentUserStream,
-                builder: (context, snapshot) {
-                  final fullName = snapshot.data?.fullName ?? 'User';
-                  final firstName = fullName.trim().split(' ').first;
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    StreamBuilder<UserModel?>(
+      stream: _userService.currentUserStream,
+      builder: (context, snapshot) {
+        final fullName = snapshot.data?.fullName ?? 'User';
+        final firstName = fullName.trim().split(' ').first;
+        final String? base64Img = snapshot.data?.profileBase64;
+        final Uint8List? imageBytes = (base64Img != null && base64Img.isNotEmpty)
+            ? base64Decode(base64Img)
+            : null;
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hello, $firstName 👋',
-                        style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Good morning! Take care of your heart 💙',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.blueGrey.shade600,
-                        ),
-                      ),
-                    ],
-                  );
-                },
+        return Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.pushNamed(context, '/profile'),
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: primaryBlue.withValues(alpha: 0.3),
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryBlue.withValues(alpha: 0.12),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: CircleAvatar(
+                  radius: 22,
+                  backgroundColor: const Color(0xFFE2E8F0),
+                  backgroundImage: imageBytes != null ? MemoryImage(imageBytes) : null,
+                  child: imageBytes == null
+                      ? const Icon(Icons.person_rounded, color: primaryBlue, size: 24)
+                      : null,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hello, $firstName 👋',
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Good morning! Take care of your heart 💙',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.blueGrey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+
+    // Notification Button with Badge
+    Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
-                 
-                  // Notification Button with Badge
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.grey.shade200),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: IconButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/notifications');
-                          },
-                          icon: const Icon(Icons.notifications_none_rounded, size: 24, color: primaryNavy),
-                        ),
-                      ),
-                      Positioned(
-                        right: 4,
-                        top: 4,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: const Text(
-                            '1',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          child: IconButton(
+            onPressed: () {
+              Navigator.pushNamed(context, '/notifications');
+            },
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              size: 24,
+              color: primaryNavy,
+            ),
+          ),
+        ),
+        Positioned(
+          right: 4,
+          top: 4,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: const Text(
+              '1',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
               ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  ],
+),
 
               const SizedBox(height: 22),
 
