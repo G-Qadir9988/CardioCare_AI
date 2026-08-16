@@ -1,0 +1,29 @@
+{
+  "model_name": "Random Forest",
+  "model_type": "sklearn",
+  "selection_metric": "Recall",
+  "metrics_on_test_set": {
+    "Model": "Random Forest",
+    "Accuracy": 71.36,
+    "Precision": 71.68,
+    "Recall": 69.68,
+    "F1": 70.67,
+    "ROC_AUC": 77.75
+  },
+  "feature_names": [
+    "age",
+    "gender",
+    "height",
+    "weight",
+    "ap_hi",
+    "ap_lo",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active",
+    "bmi"
+  ],
+  "trained_at_utc": "2026-08-15T16:51:39.908641",
+  "scaler_path": "scaler.joblib"
+}
