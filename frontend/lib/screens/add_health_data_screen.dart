@@ -8,516 +8,618 @@ class AddHealthDataScreen extends StatefulWidget {
 }
 
 class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
-  int _selectedTab = 0; // 0: Manual Input, 1: Sensor Data
+  final _formKey = GlobalKey<FormState>();
 
-  // Form Controllers with Default / Initial Values
-  final TextEditingController _heartRateController = TextEditingController(text: "78");
-  final TextEditingController _bpController = TextEditingController(text: "120 / 80");
-  final TextEditingController _bloodSugarController = TextEditingController(text: "98");
-  final TextEditingController _spO2Controller = TextEditingController(text: "98");
-  final TextEditingController _weightController = TextEditingController(text: "70");
+  // Toggle Tab
+  int _selectedTab = 0; // 0: Manual Input, 1: Sensor Stream
+
+  // Controllers for Numeric Inputs
+  final TextEditingController _ageController = TextEditingController();
+  final TextEditingController _heightController = TextEditingController();
+  final TextEditingController _weightController = TextEditingController();
+  final TextEditingController _apHiController = TextEditingController();
+  final TextEditingController _apLoController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
-  void _saveData() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: const Color(0xFF0F172A),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: const Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
-            SizedBox(width: 10),
-            Text("Vitals saved successfully to Health Record!"),
-          ],
-        ),
-      ),
-    );
-    Navigator.pop(context);
-  }
-
-  void _showSensorModal() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0EA5E9).withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.bluetooth_searching_rounded, color: Color(0xFF0284C7), size: 36),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              "Pair IoT Health Monitor",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              "Ensure your Bluetooth pulse oximeter or blood pressure cuff is switched on and within range.",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, color: Colors.blueGrey.shade600, height: 1.35),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.monitor_heart_rounded, color: Color(0xFF10B981), size: 24),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("CardioTrack BT-400", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        Text("Ready to pair • High Signal", style: TextStyle(fontSize: 11, color: Colors.grey)),
-                      ],
-                    ),
-                  ),
-                  Text("Connect", style: TextStyle(color: Color(0xFF0082FB), fontWeight: FontWeight.bold, fontSize: 13)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text("Close", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Categorical Parameters (Mapped to ML Dataset Values)
+  int _gender = 2; // 1: Female, 2: Male
+  int _cholesterol = 1; // 1: Normal, 2: Above Normal, 3: Well Above Normal
+  int _glucose = 1; // 1: Normal, 2: Above Normal, 3: Well Above Normal
+  int _smoke = 0; // 0: No, 1: Yes
+  int _alco = 0; // 0: No, 1: Yes
+  int _active = 1; // 0: No, 1: Yes
 
   @override
   void dispose() {
-    _heartRateController.dispose();
-    _bpController.dispose();
-    _bloodSugarController.dispose();
-    _spO2Controller.dispose();
+    _ageController.dispose();
+    _heightController.dispose();
     _weightController.dispose();
+    _apHiController.dispose();
+    _apLoController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
+  void _saveData() {
+    if (_formKey.currentState?.validate() ?? false) {
+      final Map<String, dynamic> healthData = {
+        'age_years': double.tryParse(_ageController.text.trim()) ?? 0,
+        'gender': _gender,
+        'height_cm': double.tryParse(_heightController.text.trim()) ?? 0,
+        'weight_kg': double.tryParse(_weightController.text.trim()) ?? 0,
+        'ap_hi': double.tryParse(_apHiController.text.trim()) ?? 0,
+        'ap_lo': double.tryParse(_apLoController.text.trim()) ?? 0,
+        'cholesterol': _cholesterol,
+        'gluc': _glucose,
+        'smoke': _smoke,
+        'alco': _alco,
+        'active': _active,
+        'notes': _notesController.text.trim(),
+      };
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Color(0xFF10B981),
+          content: Text('Health parameters recorded successfully!'),
+        ),
+      );
+
+      // Navigate or pass `healthData` to prediction screen/Firestore
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    const Color primaryNavy = Color(0xFF0F172A);
-    const Color surfaceBg = Color(0xFFF8FAFC);
     const Color primaryBlue = Color(0xFF0082FB);
+    const Color surfaceBg = Color(0xFFF8FAFC);
+    const Color primaryNavy = Color(0xFF0F172A);
 
     return Scaffold(
       backgroundColor: surfaceBg,
       body: SafeArea(
-        child: Column(
-          children: [
-            // -------------------------------------------------------------
-            // 1. TOP APP BAR
-            // -------------------------------------------------------------
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade200),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: primaryNavy, size: 18),
-                      tooltip: "Back",
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const Text(
-                    'Add Health Data',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: primaryNavy,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(width: 44), // Placeholder for balance
-                ],
-              ),
-            ),
-
-            // -------------------------------------------------------------
-            // 2. SCROLLABLE FORM
-            // -------------------------------------------------------------
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-                child: Column(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+          physics: const BouncingScrollPhysics(),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. Top App Bar
+                Row(
                   children: [
-                    // MODE SWITCHER (Manual vs Sensor)
                     Container(
-                      height: 48,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => _selectedTab = 0),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                decoration: BoxDecoration(
-                                  color: _selectedTab == 0 ? primaryBlue : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: _selectedTab == 0
-                                      ? [
-                                          BoxShadow(
-                                            color: primaryBlue.withValues(alpha: 0.3),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : [],
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'Manual Input',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: _selectedTab == 0 ? Colors.white : Colors.blueGrey.shade700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() => _selectedTab = 1);
-                                _showSensorModal();
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                decoration: BoxDecoration(
-                                  color: _selectedTab == 1 ? primaryBlue : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: _selectedTab == 1
-                                      ? [
-                                          BoxShadow(
-                                            color: primaryBlue.withValues(alpha: 0.3),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : [],
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'Sensor Stream',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: _selectedTab == 1 ? Colors.white : Colors.blueGrey.shade700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // VITALS INPUT FIELDS
-                    _buildVitalInputField(
-                      title: "Heart Rate",
-                      unit: "BPM",
-                      controller: _heartRateController,
-                      icon: Icons.favorite_rounded,
-                      iconColor: const Color(0xFFEF4444),
-                      iconBg: const Color(0xFFFEE2E2),
-                    ),
-                    const SizedBox(height: 12),
-
-                    _buildVitalInputField(
-                      title: "Blood Pressure",
-                      unit: "mmHg",
-                      controller: _bpController,
-                      icon: Icons.water_drop_rounded,
-                      iconColor: const Color(0xFF10B981),
-                      iconBg: const Color(0xFFE6FFFA),
-                    ),
-                    const SizedBox(height: 12),
-
-                    _buildVitalInputField(
-                      title: "Blood Sugar",
-                      unit: "mg/dL",
-                      controller: _bloodSugarController,
-                      icon: Icons.water_drop_outlined,
-                      iconColor: const Color(0xFFF59E0B),
-                      iconBg: const Color(0xFFFFFBEB),
-                    ),
-                    const SizedBox(height: 12),
-
-                    _buildVitalInputField(
-                      title: "SpO2",
-                      unit: "%",
-                      controller: _spO2Controller,
-                      icon: Icons.shield_outlined,
-                      iconColor: const Color(0xFF0284C7),
-                      iconBg: const Color(0xFFE0F2FE),
-                    ),
-                    const SizedBox(height: 12),
-
-                    _buildVitalInputField(
-                      title: "Weight",
-                      unit: "kg",
-                      controller: _weightController,
-                      icon: Icons.scale_rounded,
-                      iconColor: const Color(0xFF6366F1),
-                      iconBg: const Color(0xFFEEF2FF),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // NOTES CARD
-                    Container(
-                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.grey.shade200),
+                        borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.02),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Text(
-                                "Notes",
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: primaryNavy),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                "(Optional)",
-                                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          TextField(
-                            controller: _notesController,
-                            maxLines: 2,
-                            style: const TextStyle(fontSize: 13, color: primaryNavy),
-                            decoration: InputDecoration(
-                              hintText: 'How are you feeling today? (e.g. Mild headache after meal)',
-                              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 12),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ),
-                        ],
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: primaryNavy),
+                        onPressed: () => Navigator.pop(context),
                       ),
                     ),
-
-                    const SizedBox(height: 22),
-
-                    // SAVE DATA BUTTON
-                    Container(
-                      width: double.infinity,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF00C853), Color(0xFF0091EA)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(26),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF0091EA).withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed: _saveData,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-                        ),
-                        child: const Text(
-                          "Save Data",
+                    const Expanded(
+                      child: Center(
+                        child: Text(
+                          'Add Health Data',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.3,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: primaryNavy,
                           ),
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 12),
-
-                    // CONNECT IOT SENSOR BUTTON
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton.icon(
-                        onPressed: _showSensorModal,
-                        icon: const Icon(Icons.link_rounded, size: 18, color: Color(0xFF0082FB)),
-                        label: const Text(
-                          "Connect IoT Sensor",
-                          style: TextStyle(
-                            color: Color(0xFF0082FB),
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFF0082FB), width: 1.3),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
+                    const SizedBox(width: 48), // Balance spacing
                   ],
                 ),
-              ),
+
+                const SizedBox(height: 20),
+
+                // 2. Tab Switcher
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _selectedTab = 0),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: _selectedTab == 0 ? primaryBlue : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Manual Input',
+                              style: TextStyle(
+                                color: _selectedTab == 0 ? Colors.white : Colors.blueGrey.shade700,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _selectedTab = 1),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: _selectedTab == 1 ? primaryBlue : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Sensor Stream',
+                              style: TextStyle(
+                                color: _selectedTab == 1 ? Colors.white : Colors.blueGrey.shade700,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // 3. Form Input Cards
+
+                // Age Card (1 to 120)
+                _buildNumericCard(
+                  icon: Icons.cake_rounded,
+                  iconColor: const Color(0xFFEF4444),
+                  iconBg: const Color(0xFFFEE2E2),
+                  label: 'Age',
+                  unit: 'years',
+                  controller: _ageController,
+                  hint: '50',
+                  min: 1,
+                  max: 120,
+                ),
+
+                // Gender Card (1: Female, 2: Male)
+                _buildDropdownCard<int>(
+                  icon: Icons.wc_rounded,
+                  iconColor: const Color(0xFF8B5CF6),
+                  iconBg: const Color(0xFFEDE9FE),
+                  label: 'Gender',
+                  unit: 'biological',
+                  value: _gender,
+                  items: const [
+                    DropdownMenuItem(value: 2, child: Text('Male')),
+                    DropdownMenuItem(value: 1, child: Text('Female')),
+                  ],
+                  onChanged: (val) => setState(() => _gender = val ?? 2),
+                ),
+
+                // Height Card (100 to 250 cm)
+                _buildNumericCard(
+                  icon: Icons.height_rounded,
+                  iconColor: const Color(0xFF0EA5E9),
+                  iconBg: const Color(0xFFE0F2FE),
+                  label: 'Height',
+                  unit: 'cm',
+                  controller: _heightController,
+                  hint: '165',
+                  min: 100,
+                  max: 250,
+                ),
+
+                // Weight Card (20 to 300 kg)
+                _buildNumericCard(
+                  icon: Icons.monitor_weight_outlined,
+                  iconColor: const Color(0xFF6366F1),
+                  iconBg: const Color(0xFFEEF2FF),
+                  label: 'Weight',
+                  unit: 'kg',
+                  controller: _weightController,
+                  hint: '70',
+                  min: 20,
+                  max: 300,
+                ),
+
+                // Systolic BP Card (ap_hi: 60 to 250 mmHg)
+                _buildNumericCard(
+                  icon: Icons.water_drop_rounded,
+                  iconColor: const Color(0xFF10B981),
+                  iconBg: const Color(0xFFD1FAE5),
+                  label: 'Systolic Blood Pressure (ap_hi)',
+                  unit: 'mmHg',
+                  controller: _apHiController,
+                  hint: '120',
+                  min: 60,
+                  max: 250,
+                ),
+
+                // Diastolic BP Card (ap_lo: 30 to 200 mmHg)
+                _buildNumericCard(
+                  icon: Icons.opacity_rounded,
+                  iconColor: const Color(0xFF14B8A6),
+                  iconBg: const Color(0xFFCCFBF1),
+                  label: 'Diastolic Blood Pressure (ap_lo)',
+                  unit: 'mmHg',
+                  controller: _apLoController,
+                  hint: '80',
+                  min: 30,
+                  max: 200,
+                ),
+
+                // Cholesterol Level Card (1: Normal, 2: Above Normal, 3: Well Above Normal)
+                _buildDropdownCard<int>(
+                  icon: Icons.bubble_chart_rounded,
+                  iconColor: const Color(0xFFF59E0B),
+                  iconBg: const Color(0xFFFEF3C7),
+                  label: 'Cholesterol Level',
+                  unit: 'test category',
+                  value: _cholesterol,
+                  items: const [
+                    DropdownMenuItem(value: 1, child: Text('Normal (1)')),
+                    DropdownMenuItem(value: 2, child: Text('Above Normal (2)')),
+                    DropdownMenuItem(value: 3, child: Text('Well Above Normal (3)')),
+                  ],
+                  onChanged: (val) => setState(() => _cholesterol = val ?? 1),
+                ),
+
+                // Glucose Level Card (1: Normal, 2: Above Normal, 3: Well Above Normal)
+                _buildDropdownCard<int>(
+                  icon: Icons.bloodtype_rounded,
+                  iconColor: const Color(0xFFF97316),
+                  iconBg: const Color(0xFFFFEDD5),
+                  label: 'Glucose Level',
+                  unit: 'fasting/random',
+                  value: _glucose,
+                  items: const [
+                    DropdownMenuItem(value: 1, child: Text('Normal (1)')),
+                    DropdownMenuItem(value: 2, child: Text('Above Normal (2)')),
+                    DropdownMenuItem(value: 3, child: Text('Well Above Normal (3)')),
+                  ],
+                  onChanged: (val) => setState(() => _glucose = val ?? 1),
+                ),
+
+                // Smoking Status (0: No, 1: Yes)
+                _buildDropdownCard<int>(
+                  icon: Icons.smoking_rooms_rounded,
+                  iconColor: const Color(0xFF64748B),
+                  iconBg: const Color(0xFFF1F5F9),
+                  label: 'Smoking Habit',
+                  unit: 'lifestyle',
+                  value: _smoke,
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('Non-Smoker (No)')),
+                    DropdownMenuItem(value: 1, child: Text('Smoker (Yes)')),
+                  ],
+                  onChanged: (val) => setState(() => _smoke = val ?? 0),
+                ),
+
+                // Alcohol Intake (0: No, 1: Yes)
+                _buildDropdownCard<int>(
+                  icon: Icons.local_bar_rounded,
+                  iconColor: const Color(0xFFEC4899),
+                  iconBg: const Color(0xFFFCE7F3),
+                  label: 'Alcohol Intake',
+                  unit: 'lifestyle',
+                  value: _alco,
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('No')),
+                    DropdownMenuItem(value: 1, child: Text('Yes')),
+                  ],
+                  onChanged: (val) => setState(() => _alco = val ?? 0),
+                ),
+
+                // Physical Activity (0: No, 1: Yes)
+                _buildDropdownCard<int>(
+                  icon: Icons.fitness_center_rounded,
+                  iconColor: const Color(0xFF059669),
+                  iconBg: const Color(0xFFD1FAE5),
+                  label: 'Physical Activity / Exercise',
+                  unit: 'active daily',
+                  value: _active,
+                  items: const [
+                    DropdownMenuItem(value: 1, child: Text('Active (Yes)')),
+                    DropdownMenuItem(value: 0, child: Text('Sedentary (No)')),
+                  ],
+                  onChanged: (val) => setState(() => _active = val ?? 1),
+                ),
+
+                // Notes Card
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RichText(
+                        text: const TextSpan(
+                          text: 'Notes ',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
+                          children: [
+                            TextSpan(
+                              text: '(Optional)',
+                              style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8), fontWeight: FontWeight.w400),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _notesController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          hintText: 'How are you feeling today? (e.g. Mild headache after meal)',
+                          hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // 4. Primary Button: Save Data
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    onPressed: _saveData,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryBlue,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Save Data',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // 5. Secondary Button: Connect IoT Sensor
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      // Navigate to IoT Stream/Sensor connection screen
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: primaryBlue, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.link_rounded, color: primaryBlue, size: 20),
+                    label: const Text(
+                      'Connect IoT Sensor',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: primaryBlue,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  // -------------------------------------------------------------
-  // 🧱 HELPER: VITAL INPUT TILE
-  // -------------------------------------------------------------
-  Widget _buildVitalInputField({
-    required String title,
-    required String unit,
-    required TextEditingController controller,
+  // Helper Widget: Numeric Input Card
+  Widget _buildNumericCard({
     required IconData icon,
     required Color iconColor,
     required Color iconBg,
+    required String label,
+    required String unit,
+    required TextEditingController controller,
+    required String hint,
+    required double min,
+    required double max,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Icon Container
           Container(
-            width: 42,
-            height: 42,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),
           const SizedBox(width: 14),
-
-          // Title & Unit
           Expanded(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  label,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                     color: Color(0xFF0F172A),
                   ),
                 ),
-                const SizedBox(width: 4),
                 Text(
-                  "($unit)",
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
+                  '($unit)',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF94A3B8),
                   ),
                 ),
               ],
             ),
           ),
-
-          // Input Value TextField
           SizedBox(
-            width: 90,
-            child: TextField(
+            width: 75,
+            child: TextFormField(
               controller: controller,
-              textAlign: TextAlign.right,
-              keyboardType: TextInputType.text,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.end,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF0F172A),
               ),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade300,
+                ),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
+              ),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) return 'Req';
+                final numVal = double.tryParse(val.trim());
+                if (numVal == null || numVal < min || numVal > max) {
+                  return '$min-$max';
+                }
+                return null;
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Helper Widget: Dropdown / Option Selector Card
+  Widget _buildDropdownCard<T>({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String label,
+    required String unit,
+    required T value,
+    required List<DropdownMenuItem<T>> items,
+    required ValueChanged<T?> onChanged,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+                Text(
+                  '($unit)',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              value: value,
+              items: items,
+              onChanged: onChanged,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF0F172A)),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF0F172A),
               ),
             ),
           ),

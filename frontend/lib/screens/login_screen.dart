@@ -84,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         setState(() => _isLoading = false);
         Navigator.pushReplacementNamed(context, '/home');
       }
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException {
       setState(() => _isLoading = false);
       // Handle auth errors...
     }
