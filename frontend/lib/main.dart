@@ -13,6 +13,7 @@ import 'screens/add_health_data_screen.dart';
 import 'screens/ai_prediction_result_screen.dart'; // <-- Import AI Prediction Result Screen
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'package:frontend/screens/consult_doctor_screen.dart'; // Adjust path if needed
 
 
 
@@ -49,6 +50,7 @@ class CardioCareApp extends StatelessWidget {
   '/add_data': (context) => const AddHealthDataScreen(),
   '/ai_prediction': (context) => const AiPredictionResultScreen(),
   '/recommendations': (context) => const RecommendationsScreen(), // <-- Added Route
+  '/consult_doctor': (context) => const ConsultDoctorScreen(),
 },
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'consult_doctor_screen.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
@@ -437,27 +438,36 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 12),
 
-                    // Secondary: Consult Doctor
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton(
-                        onPressed: () => _showDoctorConsultSheet(context),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: BorderSide(color: Colors.grey.shade300, width: 1.2),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                        ),
-                        child: const Text(
-                          "Consult Doctor",
-                          style: TextStyle(
-                            color: primaryNavy,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                   // Secondary: Consult Doctor
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ConsultDoctorScreen(),
                       ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    side: BorderSide(color: Colors.grey.shade300, width: 1.2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
                     ),
+                  ),
+                  child: const Text(
+                    "Consult Doctor",
+                    style: TextStyle(
+                      color: primaryNavy,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
 
                     const SizedBox(height: 20),
                   ],
