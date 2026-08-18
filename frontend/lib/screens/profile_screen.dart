@@ -3,6 +3,8 @@ import 'dart:typed_data'; // <-- ADD THIS LINE
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'services/user_service.dart';
+import 'personal_information_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -324,11 +326,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   children: [
                     _buildMenuItem(
-                      icon: Icons.person_outline_rounded,
-                      iconColor: const Color(0xFF0284C7),
-                      iconBg: const Color(0xFFE0F2FE),
-                      title: 'Personal Information',
-                      onTap: () {},
+                icon: Icons.person_outline_rounded,
+                iconColor: const Color(0xFF0284C7),
+                iconBg: const Color(0xFFE0F2FE),
+                title: 'Personal Information',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PersonalInformationScreen(),
+                    ),
+                  );
+                },
+              
                     ),
                     _buildDivider(),
                     _buildMenuItem(
@@ -348,13 +358,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () {},
                     ),
                     _buildDivider(),
-                    _buildMenuItem(
-                      icon: Icons.settings_outlined,
-                      iconColor: const Color(0xFF475569),
-                      iconBg: const Color(0xFFF1F5F9),
-                      title: 'Settings',
-                      onTap: () {},
-                    ),
+                   _buildMenuItem(
+  icon: Icons.settings_outlined,
+  iconColor: const Color(0xFF64748B),
+  iconBg: const Color(0xFFF1F5F9),
+  title: 'Settings',
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SettingsScreen()),
+    );
+  },
+),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.help_outline_rounded,

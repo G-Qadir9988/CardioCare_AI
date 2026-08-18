@@ -117,7 +117,7 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
       });
 
       // Query OpenStreetMap Nominatim Live Bounding Box (~15km box around user)
-      final double delta = 0.15;
+      const double delta = 0.15;
       final url = Uri.parse(
         'https://nominatim.openstreetmap.org/search?format=json&q=hospital&limit=25&extratags=1&addressdetails=1&viewbox=${position.longitude - delta},${position.latitude + delta},${position.longitude + delta},${position.latitude - delta}&bounded=1',
       );
