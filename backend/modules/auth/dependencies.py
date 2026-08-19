@@ -22,7 +22,7 @@ async def get_current_user(
     id_token = credentials.credentials
 
     try:
-        decoded_token = auth.verify_id_token(id_token)
+        decoded_token = auth.verify_id_token(id_token, clock_skew_seconds=60)
         return decoded_token
     except Exception as e:
         logger.warning("Token verification failed: %s", e)

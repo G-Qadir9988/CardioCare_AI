@@ -46,12 +46,14 @@ from modules.health_data.routes import router as health_data_router
 from modules.prediction.routes import router as prediction_router
 from modules.alerts.routes import router as alerts_router
 from modules.history.routes import router as history_router
+from modules.chat.routes import router as chat_router
 
 app.include_router(auth_router)
 app.include_router(health_data_router)
 app.include_router(prediction_router)
 app.include_router(alerts_router)
 app.include_router(history_router)
+app.include_router(chat_router)
 
 
 @app.get("/")

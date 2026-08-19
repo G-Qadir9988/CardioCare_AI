@@ -1,3 +1,25 @@
+------------------------------------------------------------------------------------------------------------------------------------
+                                                              HOW TO RUN BACKEND
+------------------------------------------------------------------------------------------------------------------------------------
+
+# firebase setup
+
+1) download .json file from firebase 
+2) then rename this file to "serviceAccountKey.json"
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+# gemini api key setup
+
+1) generate your gemini api key
+2) then update this key in this file backend/modules/chat/routes.py:
+
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8...") ----> update your key in "  "
+genai.configure(api_key=GEMINI_KEY)
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
 # 1. Goto Backend folder 
 cd backend
 
@@ -15,12 +37,26 @@ uvicorn main:app           or          uvicorn main:app --reload
 
 
 
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+# install gemini packages
+pip install google-generativeai
+
+
+# for version update
+pip install protobuf==5.29.6 google-cloud-firestore google-generativeai
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+
 # 1. Test It — Swagger UI
 http://127.0.0.1:8000/docs
-
-// for postman
-http://127.0.0.1:8000/predict
-
 
 
 
@@ -38,6 +74,38 @@ $authHeader = "Bearer " + $response.idToken
 Set-Clipboard -Value $authHeader
 Write-Host "Copied to clipboard:"
 Write-Host $authHeader
+
+
+
+
+
+
+
+
+or
+
+
+
+
+
+
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$authHeader = "Bearer " + $response.idToken
+Set-Clipboard -Value $authHeader
+Write-Host $authHeader
+
+
+
+
+
 
 
 // for testing sample
@@ -58,29 +126,7 @@ Write-Host $authHeader
 
 
 
-or
-
-// if error comes then use this command 
-
-$body = @{
-    email = "test@example.com"
-    password = "test123456"
-    returnSecureToken = $true
-} | ConvertTo-Json
-
-try {
-    $response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
-    Write-Host "TOKEN:" $response.idToken
-} catch {
-    Write-Host "ERROR OCCURRED:"
-    $errorResponse = $_.Exception.Response.GetResponseStream()
-    $reader = New-Object System.IO.StreamReader($errorResponse)
-    Write-Host $reader.ReadToEnd()
-}
-
-
-
-# 3. testing using terminal instead of swagger
+# 3. testing using terminal instead of swagger local host 
 
 $body = @{
     email = "test@example.com"
@@ -131,6 +177,23 @@ or
 
 
 python -c "from modules.prediction.model_loader import predictor; print(predictor.predict({'age_years': 55, 'gender': 2, 'height_cm': 175, 'weight_kg': 90, 'ap_hi': 150, 'ap_lo': 95, 'cholesterol': 3, 'gluc': 2, 'smoke': 1, 'alco': 0, 'active': 0}))"
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+# To find the Process ID (PID) of whatever is currently running on port 8000
+netstat -ano | findstr :8000
+
+
+# To forcefully terminate all running Python processes in the background
+taskkill /F /IM python.exe
+
+
+------------------------------------------------------------------------------------------------------------------------------------
 
 
 
