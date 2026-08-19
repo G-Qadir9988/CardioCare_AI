@@ -5,6 +5,10 @@ env/
 .env
 gemini_API.txt
 
+# ==== Firebase secrets  ====
+backend/serviceAccountKey.json
+*serviceAccountKey*.json
+
 # ==== Models ====
 # .joblib files are now tracked via Git LFS (see .gitattributes) — NOT ignored.
 # Only truly disposable/regenerable artifacts stay ignored below.

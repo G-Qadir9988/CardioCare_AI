@@ -1,0 +1,136 @@
+# 1. goto Backend folder 
+cd backend
+
+# 2. Virtual environment banao (agar pehle nahi banaya)
+python -m venv venv       or          py -m venv venv
+
+# 3. Activate karo (Windows)
+venv\Scripts\activate
+
+# 4. Dependencies install karo
+pip install -r requirements.txt
+
+# 5. Server chalao
+uvicorn main:app           or          uvicorn main:app --reload
+
+
+
+# 1. Test It — Swagger UI
+http://127.0.0.1:8000/docs
+
+// for postman
+http://127.0.0.1:8000/predict
+
+
+
+
+# 2. // command to generate token from terminal
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$authHeader = "Bearer " + $response.idToken
+Set-Clipboard -Value $authHeader
+Write-Host "Copied to clipboard:"
+Write-Host $authHeader
+
+
+// for testing sample
+
+{
+  "age_years": 55,
+  "gender": 2,
+  "height_cm": 175,
+  "weight_kg": 90,
+  "ap_hi": 150,
+  "ap_lo": 95,
+  "cholesterol": 3,
+  "gluc": 2,
+  "smoke": 1,
+  "alco": 0,
+  "active": 0
+}
+
+
+
+or
+
+// if error comes then use this command 
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+try {
+    $response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+    Write-Host "TOKEN:" $response.idToken
+} catch {
+    Write-Host "ERROR OCCURRED:"
+    $errorResponse = $_.Exception.Response.GetResponseStream()
+    $reader = New-Object System.IO.StreamReader($errorResponse)
+    Write-Host $reader.ReadToEnd()
+}
+
+
+
+# 3. testing using terminal instead of swagger
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$token = $response.idToken
+
+$predictBody = @{
+    age_years = 55
+    gender = 2
+    height_cm = 175
+    weight_kg = 90
+    ap_hi = 150
+    ap_lo = 95
+    cholesterol = 3
+    gluc = 2
+    smoke = 1
+    alco = 0
+    active = 0
+} | ConvertTo-Json
+
+$headers = @{
+    "Authorization" = "Bearer $token"
+}
+
+try {
+    $predictResponse = Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method Post -ContentType "application/json" -Headers $headers -Body $predictBody
+    Write-Host "SUCCESS:"
+    $predictResponse | ConvertTo-Json
+} catch {
+    Write-Host "ERROR OCCURRED:"
+    $errorResponse = $_.Exception.Response.GetResponseStream()
+    $reader = New-Object System.IO.StreamReader($errorResponse)
+    Write-Host $reader.ReadToEnd()
+}
+
+
+
+
+
+or
+
+
+
+
+python -c "from modules.prediction.model_loader import predictor; print(predictor.predict({'age_years': 55, 'gender': 2, 'height_cm': 175, 'weight_kg': 90, 'ap_hi': 150, 'ap_lo': 95, 'cholesterol': 3, 'gluc': 2, 'smoke': 1, 'alco': 0, 'active': 0}))"
+
+
+
