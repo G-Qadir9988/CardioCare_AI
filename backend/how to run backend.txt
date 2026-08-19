@@ -1,16 +1,16 @@
-# 1. goto Backend folder 
+# 1. Goto Backend folder 
 cd backend
 
-# 2. Virtual environment banao (agar pehle nahi banaya)
+# 2. Create Virtual environment banao 
 python -m venv venv       or          py -m venv venv
 
-# 3. Activate karo (Windows)
+# 3. Activate 
 venv\Scripts\activate
 
-# 4. Dependencies install karo
+# 4. Install Dependencies 
 pip install -r requirements.txt
 
-# 5. Server chalao
+# 5. Run Server 
 uvicorn main:app           or          uvicorn main:app --reload
 
 
