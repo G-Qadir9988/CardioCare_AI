@@ -6,8 +6,12 @@ from modules.auth.dependencies import get_current_user
 
 router = APIRouter(prefix="/chat", tags=["AI Chatbot"])
 
-# Reads from .env file (GEMINI_API_KEY=...). Falls back to hardcoded value only if .env is missing.
-GEMINI_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8RN6I78YUWVsQwIle7UKVeb7iWgWMfchy1JPPq4lL5xSCOHg")
+GEMINI_KEY = os.getenv("GEMINI_API_KEY")
+if not GEMINI_KEY:
+    raise RuntimeError(
+        "GEMINI_API_KEY not found. Create a .env file in backend/ with: "
+        "GEMINI_API_KEY=your_key_here"
+    )
 genai.configure(api_key=GEMINI_KEY)
 
 class ChatRequest(BaseModel):
