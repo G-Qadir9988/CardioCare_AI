@@ -5,7 +5,7 @@
 # firebase setup
 
 1) download .json file from firebase 
-2) then rename this file to "serviceAccountKey.json"
+2) then rename this file to "serviceAccountKey.json" and save this file in backend folder
 
 ------------------------------------------------------------------------------------------------------------------------------------
 
