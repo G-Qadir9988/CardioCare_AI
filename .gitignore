@@ -1,0 +1,59 @@
+# ==== Environment ====
+venv/
+.venv/
+env/
+.env
+gemini_API.txt
+
+# ==== Models ====
+# .joblib files are now tracked via Git LFS (see .gitattributes) — NOT ignored.
+# Only truly disposable/regenerable artifacts stay ignored below.
+models/**/*.pkl
+
+# ==== Python ====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+
+# ==== OS / Editor ====
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# ================================================================
+# EXPLICITLY KEEP — these override any broader pattern above
+# ================================================================
+!notebooks/
+!README.md
+!.gitignore
+!.gitattributes
+
+# Full data folder (raw + processed) — push everything
+!data/
+!data/**
+!data/raw/*.csv
+!data/processed/*.pkl
+
+# Reports folder — push PDFs and pkl result files
+!reports/
+!reports/*.pkl
+!reports/*.pdf
+!reports/results.pkl
+!reports/metrics_results.pkl
+
+# Models — now via Git LFS, push everything (joblib, keras)
+!models/
+!models/**/*.joblib
+!models/**/*.keras
+!production/
+!production/*.joblib
+!backend/production/
+!backend/production/*.joblib
+
+# Root-level source csv
+!cardio_train.csv
+!*.csv
