@@ -6,6 +6,7 @@ class AiPredictionResultScreen extends StatelessWidget {
   final String riskTier;
   final String? modelUsed;
   final Map<String, dynamic>? inputs;
+  final String? subtitle; // <-- Added subtitle parameter
 
   const AiPredictionResultScreen({
     super.key,
@@ -13,8 +14,8 @@ class AiPredictionResultScreen extends StatelessWidget {
     this.riskTier = "Moderate",
     this.modelUsed = "Random Forest",
     this.inputs,
+    this.subtitle, // <-- Optional header note
   });
-
   String get _displayTier {
     switch (riskTier.toUpperCase()) {
       case "LOW":
@@ -208,29 +209,30 @@ class AiPredictionResultScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Evaluated Risk Tier',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey.shade500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _displayTier,
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w900,
-                                      color: riskColor,
-                                      letterSpacing: 0.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            // Inside the Hero Risk Card Column:
+Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Text(
+      subtitle ?? 'Evaluated Risk Tier', // Shows "7-Day Average Assessment" or default
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: subtitle != null ? const Color(0xFF0082FB) : Colors.grey.shade500,
+      ),
+    ),
+    const SizedBox(height: 4),
+    Text(
+      _displayTier,
+      style: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w900,
+        color: riskColor,
+        letterSpacing: 0.2,
+      ),
+    ),
+  ],
+),
                               Container(
                                 width: 56,
                                 height: 56,

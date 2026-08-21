@@ -18,6 +18,7 @@ import 'screens/medications_screen.dart';
 import 'screens/personal_information_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/consult_doctor_screen.dart';
+import 'screens/emergency_guide_screen.dart'; // <-- Added Emergency Screen
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,12 +51,14 @@ class CardioCareApp extends StatelessWidget {
         '/profile': (context) => const ProfileScreen(),
         '/notifications': (context) => const NotificationsScreen(),
         '/add_data': (context) => const AddHealthDataScreen(),
+        '/add_health_data': (context) => const AddHealthDataScreen(), // Alias
         '/ai_prediction': (context) => const AiPredictionResultScreen(),
         '/recommendations': (context) => const RecommendationsScreen(),
         '/medications': (context) => const MedicationsScreen(),
         '/personal_info': (context) => const PersonalInformationScreen(),
         '/settings': (context) => const SettingsScreen(),
         '/consult_doctor': (context) => const ConsultDoctorScreen(),
+        '/emergency': (context) => const EmergencyGuideScreen(), // <-- Registered route
       },
     );
   }
