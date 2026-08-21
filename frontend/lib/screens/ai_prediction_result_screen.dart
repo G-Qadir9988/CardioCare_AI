@@ -3,13 +3,87 @@ import 'consult_doctor_screen.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
+  // riskTier comes straight from the backend as "Low" / "Moderate" / "High"
   final String riskTier;
+  final String? modelUsed;
 
   const AiPredictionResultScreen({
     super.key,
     this.confidenceScore = 0.78,
-    this.riskTier = "MEDIUM RISK",
+    this.riskTier = "Moderate",
+    this.modelUsed,
   });
+
+  // Maps backend's risk_band ("Low"/"Moderate"/"High") to the badge text
+  String get _displayTier {
+    switch (riskTier) {
+      case "Low":
+        return "LOW RISK";
+      case "High":
+        return "HIGH RISK";
+      default:
+        return "MODERATE RISK";
+    }
+  }
+
+  // Maps risk_band to an accent color for the badge/progress bar
+  Color get _riskColor {
+    switch (riskTier) {
+      case "Low":
+        return const Color(0xFF10B981); // green
+      case "High":
+        return const Color(0xFFEF4444); // red
+      default:
+        return const Color(0xFF0D9488); // teal (moderate)
+    }
+  }
+
+  // Simple risk-band-based messaging (backend only returns probability +
+  // band, not free text, so we generate readable copy here on the client)
+  List<Map<String, String>> get _possibleIssues {
+    switch (riskTier) {
+      case "High":
+        return [
+          {
+            "title": "Elevated Cardiovascular Risk",
+            "subtitle": "Your inputs indicate a significantly higher CVD risk profile",
+          },
+          {
+            "title": "Blood Pressure Concern",
+            "subtitle": "Consider having your blood pressure re-checked soon",
+          },
+        ];
+      case "Low":
+        return [
+          {
+            "title": "Low Cardiovascular Risk",
+            "subtitle": "Your current profile shows favorable risk indicators",
+          },
+        ];
+      default:
+        return [
+          {
+            "title": "Hypertension Risk",
+            "subtitle": "Borderline elevated systolic indicators",
+          },
+          {
+            "title": "Cardiovascular Stress",
+            "subtitle": "Slight variance in resting cardiac pulse",
+          },
+        ];
+    }
+  }
+
+  String get _recommendationText {
+    switch (riskTier) {
+      case "High":
+        return "Please consult a cardiologist soon. Reduce sodium intake, monitor blood pressure daily, and avoid strenuous activity until reviewed.";
+      case "Low":
+        return "Keep up your healthy habits -- maintain regular exercise, balanced diet, and routine checkups.";
+      default:
+        return "Follow prescribed dietary checks, lower daily sodium, and maintain regular physical activity.";
+    }
+  }
 
   void _showDoctorConsultSheet(BuildContext context) {
     showModalBottomSheet(
@@ -116,7 +190,7 @@ class AiPredictionResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const Color primaryNavy = Color(0xFF0F172A);
     const Color surfaceBg = Color(0xFFF8FAFC);
-    const Color riskColor = Color(0xFF0D9488); // Teal/Emerald tone for balanced confidence
+    final Color riskColor = _riskColor; // Dynamic based on backend risk_band
 
     return Scaffold(
       backgroundColor: surfaceBg,
@@ -216,11 +290,11 @@ class AiPredictionResultScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    riskTier,
-                                    style: const TextStyle(
+                                    _displayTier,
+                                    style: TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w900,
-                                      color: Color(0xFF0D9488),
+                                      color: riskColor,
                                       letterSpacing: 0.2,
                                     ),
                                   ),
@@ -231,13 +305,13 @@ class AiPredictionResultScreen extends StatelessWidget {
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE6FFFA),
+                                  color: riskColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFF0D9488).withValues(alpha: 0.25)),
+                                  border: Border.all(color: riskColor.withValues(alpha: 0.25)),
                                 ),
-                                child: const Icon(
-                                  Icons.shield_outlined,
-                                  color: Color(0xFF0D9488),
+                                child: Icon(
+                                  riskTier == "High" ? Icons.warning_amber_rounded : Icons.shield_outlined,
+                                  color: riskColor,
                                   size: 30,
                                 ),
                               ),
@@ -278,6 +352,17 @@ class AiPredictionResultScreen extends StatelessWidget {
                               valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0082FB)),
                             ),
                           ),
+                          if (modelUsed != null) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              'Model: $modelUsed',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Colors.grey.shade400,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -319,9 +404,13 @@ class AiPredictionResultScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          _buildIssueRow("Hypertension Risk", "Borderline elevated systolic indicators"),
-                          const SizedBox(height: 10),
-                          _buildIssueRow("Cardiovascular Stress", "Slight variance in resting cardiac pulse"),
+                          for (int i = 0; i < _possibleIssues.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 10),
+                            _buildIssueRow(
+                              _possibleIssues[i]["title"]!,
+                              _possibleIssues[i]["subtitle"]!,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -361,7 +450,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  "Follow prescribed dietary checks, lower daily sodium, and maintain regular physical activity.",
+                                  _recommendationText,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.blueGrey.shade600,

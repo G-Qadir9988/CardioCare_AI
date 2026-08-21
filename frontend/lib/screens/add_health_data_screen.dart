@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'services/prediction_service.dart';
+import 'ai_prediction_result_screen.dart';
 
 class AddHealthDataScreen extends StatefulWidget {
   const AddHealthDataScreen({super.key});
@@ -9,6 +11,8 @@ class AddHealthDataScreen extends StatefulWidget {
 
 class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
   final _formKey = GlobalKey<FormState>();
+  final PredictionService _predictionService = PredictionService();
+  bool _isLoading = false;
 
   // Toggle Tab
   int _selectedTab = 0; // 0: Manual Input, 1: Sensor Stream
@@ -40,8 +44,12 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     super.dispose();
   }
 
-  void _saveData() {
+  Future<void> _saveData() async {
     if (_formKey.currentState?.validate() ?? false) {
+      // NOTE: 'notes' is intentionally excluded here -- the backend's
+      // PatientRecord schema doesn't have a notes field. If you want to
+      // store notes, save them separately to Firestore (health_data
+      // collection), not through the /predict call.
       final Map<String, dynamic> healthData = {
         'age_years': double.tryParse(_ageController.text.trim()) ?? 0,
         'gender': _gender,
@@ -54,17 +62,37 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
         'smoke': _smoke,
         'alco': _alco,
         'active': _active,
-        'notes': _notesController.text.trim(),
       };
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Color(0xFF10B981),
-          content: Text('Health parameters recorded successfully!'),
-        ),
-      );
+      setState(() => _isLoading = true);
 
-      // Navigate or pass `healthData` to prediction screen/Firestore
+      try {
+        final result = await _predictionService.predictRisk(healthData);
+
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AiPredictionResultScreen(
+              confidenceScore: (result['cvd_probability'] as num).toDouble(),
+              riskTier: result['risk_band'] as String,
+              modelUsed: result['model_used'] as String?,
+            ),
+          ),
+        );
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red.shade600,
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+          ),
+        );
+      }
     }
   }
 
@@ -396,22 +424,32 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
-                    onPressed: _saveData,
+                    onPressed: _isLoading ? null : _saveData,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryBlue,
+                      disabledBackgroundColor: primaryBlue.withValues(alpha: 0.6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: const Text(
-                      'Save Data',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Save Data',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
 

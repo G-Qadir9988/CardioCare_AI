@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
@@ -10,12 +13,11 @@ import 'screens/recommendations_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/add_health_data_screen.dart';
-import 'screens/ai_prediction_result_screen.dart'; // <-- Import AI Prediction Result Screen
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
-import 'package:frontend/screens/consult_doctor_screen.dart'; // Adjust path if needed
-
-
+import 'screens/ai_prediction_result_screen.dart';
+import 'screens/medications_screen.dart';
+import 'screens/personal_information_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/consult_doctor_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,20 +40,23 @@ class CardioCareApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
-     routes: {
-  '/login': (context) => const LoginScreen(),
-  '/signup': (context) => const SignupScreen(),
-  '/home': (context) => const HomeScreen(),
-  '/history': (context) => const HistoryScreen(),
-  '/chat': (context) => const ChatScreen(),
-  '/education': (context) => const EducationScreen(),
-  '/profile': (context) => const ProfileScreen(),
-  '/notifications': (context) => const NotificationsScreen(),
-  '/add_data': (context) => const AddHealthDataScreen(),
-  '/ai_prediction': (context) => const AiPredictionResultScreen(),
-  '/recommendations': (context) => const RecommendationsScreen(), // <-- Added Route
-  '/consult_doctor': (context) => const ConsultDoctorScreen(),
-},
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/signup': (context) => const SignupScreen(),
+        '/home': (context) => const HomeScreen(),
+        '/history': (context) => const HistoryScreen(),
+        '/chat': (context) => const ChatScreen(),
+        '/education': (context) => const EducationScreen(),
+        '/profile': (context) => const ProfileScreen(),
+        '/notifications': (context) => const NotificationsScreen(),
+        '/add_data': (context) => const AddHealthDataScreen(),
+        '/ai_prediction': (context) => const AiPredictionResultScreen(),
+        '/recommendations': (context) => const RecommendationsScreen(),
+        '/medications': (context) => const MedicationsScreen(),
+        '/personal_info': (context) => const PersonalInformationScreen(),
+        '/settings': (context) => const SettingsScreen(),
+        '/consult_doctor': (context) => const ConsultDoctorScreen(),
+      },
     );
   }
 }
