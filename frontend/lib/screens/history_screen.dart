@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'ai_prediction_result_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -71,14 +72,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
       } else {
         if (!mounted) return;
         setState(() {
-          _errorMessage = "Unable to fetch history. Server returned status ${response.statusCode}.";
+          _errorMessage =
+              "Unable to fetch history. Server returned status ${response.statusCode}.";
           _isLoading = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Could not reach server. Verify your backend is running.";
+        _errorMessage =
+            "Could not reach server. Verify your backend is running.";
         _isLoading = false;
       });
     }
@@ -101,13 +104,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (rawDate == null || rawDate.isEmpty) return "Recently";
     try {
       final parsed = DateTime.parse(rawDate).toLocal();
-      final months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      final hour = parsed.hour > 12 ? parsed.hour - 12 : (parsed.hour == 0 ? 12 : parsed.hour);
+      final months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ];
+      final hour = parsed.hour > 12
+          ? parsed.hour - 12
+          : (parsed.hour == 0 ? 12 : parsed.hour);
       final period = parsed.hour >= 12 ? "PM" : "AM";
       final minute = parsed.minute.toString().padLeft(2, '0');
       return "${parsed.day} ${months[parsed.month - 1]} ${parsed.year}, $hour:$minute $period";
     } catch (_) {
-      return rawDate.length > 16 ? rawDate.substring(0, 16).replaceAll('T', ' ') : rawDate;
+      return rawDate.length > 16
+          ? rawDate.substring(0, 16).replaceAll('T', ' ')
+          : rawDate;
     }
   }
 
@@ -141,7 +161,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         values.add((gluc / 3.0).clamp(0.0, 1.0));
       } else {
         // Cardiovascular Risk Probability (0.0 to 1.0)
-        values.add(((r['cvd_probability'] as num?)?.toDouble() ?? 0.5).clamp(0.0, 1.0));
+        values.add(((r['cvd_probability'] as num?)?.toDouble() ?? 0.5)
+            .clamp(0.0, 1.0));
       }
     }
 
@@ -165,8 +186,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
           onRefresh: _fetchHistory,
           color: primaryBlue,
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
+            physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics()),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -188,9 +211,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ],
                       ),
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: primaryNavy, size: 18),
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                            color: primaryNavy, size: 18),
                         tooltip: "Back to Home",
-                        onPressed: () => Navigator.pushReplacementNamed(context, '/home'),
+                        onPressed: () =>
+                            Navigator.pushReplacementNamed(context, '/home'),
                       ),
                     ),
                     const Text(
@@ -216,7 +241,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ],
                       ),
                       child: IconButton(
-                        icon: const Icon(Icons.refresh_rounded, color: primaryNavy, size: 20),
+                        icon: const Icon(Icons.refresh_rounded,
+                            color: primaryNavy, size: 20),
                         tooltip: "Refresh Records",
                         onPressed: _fetchHistory,
                       ),
@@ -228,7 +254,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                 // 2. METRIC SELECTOR
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -245,16 +272,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: DropdownButton<String>(
                       value: _selectedMetric,
                       isExpanded: true,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: primaryNavy),
+                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                          color: primaryNavy),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: primaryNavy,
                       ),
                       items: [
-                        _buildDropdownItem('Blood Pressure', Icons.water_drop_rounded, const Color(0xFF0EA5E9)),
-                        _buildDropdownItem('Cardiovascular Risk', Icons.favorite_rounded, const Color(0xFFEF4444)),
-                        _buildDropdownItem('Glucose Level', Icons.bloodtype_rounded, const Color(0xFF8B5CF6)),
+                        _buildDropdownItem('Blood Pressure',
+                            Icons.water_drop_rounded, const Color(0xFF0EA5E9)),
+                        _buildDropdownItem('Cardiovascular Risk',
+                            Icons.favorite_rounded, const Color(0xFFEF4444)),
+                        _buildDropdownItem('Glucose Level',
+                            Icons.bloodtype_rounded, const Color(0xFF8B5CF6)),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedMetric = val);
@@ -281,7 +312,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
-                              color: _selectedPeriod == 0 ? primaryBlue : Colors.transparent,
+                              color: _selectedPeriod == 0
+                                  ? primaryBlue
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             alignment: Alignment.center,
@@ -290,7 +323,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: _selectedPeriod == 0 ? Colors.white : Colors.blueGrey.shade700,
+                                color: _selectedPeriod == 0
+                                    ? Colors.white
+                                    : Colors.blueGrey.shade700,
                               ),
                             ),
                           ),
@@ -302,7 +337,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
-                              color: _selectedPeriod == 1 ? primaryBlue : Colors.transparent,
+                              color: _selectedPeriod == 1
+                                  ? primaryBlue
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             alignment: Alignment.center,
@@ -311,7 +348,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: _selectedPeriod == 1 ? Colors.white : Colors.blueGrey.shade700,
+                                color: _selectedPeriod == 1
+                                    ? Colors.white
+                                    : Colors.blueGrey.shade700,
                               ),
                             ),
                           ),
@@ -369,15 +408,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                              color: const Color(0xFF10B981)
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.show_chart_rounded, size: 14, color: Color(0xFF10B981)),
+                                Icon(Icons.show_chart_rounded,
+                                    size: 14, color: Color(0xFF10B981)),
                                 SizedBox(width: 4),
                                 Text(
                                   "ML Active",
@@ -393,27 +435,41 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ],
                       ),
                       const SizedBox(height: 20),
-
                       SizedBox(
                         height: 140,
                         width: double.infinity,
                         child: CustomPaint(
-                          painter: DynamicChartPainter(values: _getTrendValues()),
+                          painter:
+                              DynamicChartPainter(values: _getTrendValues()),
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('T-6', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('T-5', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('T-4', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('T-3', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('T-2', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('T-1', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text('Latest', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+                          Text('T-6',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('T-5',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('T-4',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('T-3',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('T-2',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('T-1',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('Latest',
+                              style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ],
@@ -461,18 +517,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       padding: EdgeInsets.symmetric(vertical: 30.0),
                       child: Column(
                         children: [
-                          Icon(Icons.cloud_off_rounded, color: Colors.grey.shade400, size: 40),
+                          Icon(Icons.cloud_off_rounded,
+                              color: Colors.grey.shade400, size: 40),
                           const SizedBox(height: 8),
                           Text(
                             _errorMessage!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.red, fontSize: 13),
+                            style: const TextStyle(
+                                color: Colors.red, fontSize: 13),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: _fetchHistory,
-                            style: ElevatedButton.styleFrom(backgroundColor: primaryBlue),
-                            child: const Text("Retry", style: TextStyle(color: Colors.white)),
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: primaryBlue),
+                            child: const Text("Retry",
+                                style: TextStyle(color: Colors.white)),
                           ),
                         ],
                       ),
@@ -481,7 +541,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 else if (_records.isEmpty)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 32, horizontal: 16),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -489,17 +550,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     child: Column(
                       children: [
-                        Icon(Icons.history_toggle_off_rounded, color: Colors.grey.shade400, size: 44),
+                        Icon(Icons.history_toggle_off_rounded,
+                            color: Colors.grey.shade400, size: 44),
                         const SizedBox(height: 8),
                         const Text(
                           "No records found for your account.",
-                          style: TextStyle(fontWeight: FontWeight.bold, color: primaryNavy, fontSize: 14),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: primaryNavy,
+                              fontSize: 14),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           "Run a prediction from the Add Health Data screen to see your results here.",
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(
+                              fontSize: 12, color: Colors.grey.shade600),
                         ),
                       ],
                     ),
@@ -527,7 +593,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         backgroundColor: Colors.white,
         selectedItemColor: primaryBlue,
         unselectedItemColor: Colors.grey.shade500,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        selectedLabelStyle:
+            const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
         unselectedLabelStyle: const TextStyle(fontSize: 12),
         elevation: 12,
         onTap: (index) {
@@ -574,7 +641,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  DropdownMenuItem<String> _buildDropdownItem(String text, IconData icon, Color color) {
+  DropdownMenuItem<String> _buildDropdownItem(
+      String text, IconData icon, Color color) {
     return DropdownMenuItem<String>(
       value: text,
       child: Row(
@@ -592,98 +660,116 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final bp = "${inputs['ap_hi'] ?? '--'}/${inputs['ap_lo'] ?? '--'}";
     final riskBand = record['risk_band']?.toString() ?? 'Moderate';
     final rawProb = record['cvd_probability'];
-    final probability = rawProb != null ? "${((rawProb as num) * 100).toInt()}%" : "--";
+    final probability =
+        rawProb != null ? "${((rawProb as num) * 100).toInt()}%" : "--";
     final dateStr = _formatDate(record['created_at']?.toString());
     final statusColor = _getRiskColor(riskBand);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.favorite_rounded,
-              color: statusColor,
-              size: 22,
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AiPredictionResultScreen(
+              confidenceScore: ((rawProb as num?)?.toDouble() ?? 0.5),
+              riskTier: riskBand,
+              modelUsed: record['model_used']?.toString() ?? "Random Forest",
+              inputs: inputs is Map<String, dynamic> ? inputs : null,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      bp,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'mmHg',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        riskBand.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
-                          color: statusColor,
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.favorite_rounded,
+                color: statusColor,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        bp,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  "$dateStr • Risk Score: $probability",
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade500,
+                      const SizedBox(width: 4),
+                      Text(
+                        'mmHg',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          riskBand.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    "$dateStr • Risk Score: $probability",
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 14,
-            color: Colors.grey,
-          ),
-        ],
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: Colors.grey,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -714,9 +800,12 @@ class DynamicChartPainter extends CustomPainter {
       ..color = Colors.grey.shade200
       ..strokeWidth = 1.0;
 
-    canvas.drawLine(Offset(0, size.height * 0.2), Offset(size.width, size.height * 0.2), gridPaint);
-    canvas.drawLine(Offset(0, size.height * 0.5), Offset(size.width, size.height * 0.5), gridPaint);
-    canvas.drawLine(Offset(0, size.height * 0.8), Offset(size.width, size.height * 0.8), gridPaint);
+    canvas.drawLine(Offset(0, size.height * 0.2),
+        Offset(size.width, size.height * 0.2), gridPaint);
+    canvas.drawLine(Offset(0, size.height * 0.5),
+        Offset(size.width, size.height * 0.5), gridPaint);
+    canvas.drawLine(Offset(0, size.height * 0.8),
+        Offset(size.width, size.height * 0.8), gridPaint);
 
     if (values.isEmpty) return;
 
@@ -725,7 +814,8 @@ class DynamicChartPainter extends CustomPainter {
 
     for (int i = 0; i < values.length; i++) {
       final clampedVal = values[i].clamp(0.0, 1.0);
-      final y = size.height - (clampedVal * (size.height * 0.8) + (size.height * 0.1));
+      final y = size.height -
+          (clampedVal * (size.height * 0.8) + (size.height * 0.1));
       points.add(Offset(i * stepX, y));
     }
 
@@ -743,5 +833,6 @@ class DynamicChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant DynamicChartPainter oldDelegate) => oldDelegate.values != values;
+  bool shouldRepaint(covariant DynamicChartPainter oldDelegate) =>
+      oldDelegate.values != values;
 }

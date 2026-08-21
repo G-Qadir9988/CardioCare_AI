@@ -3,203 +3,136 @@ import 'consult_doctor_screen.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
-  // riskTier comes straight from the backend as "Low" / "Moderate" / "High"
   final String riskTier;
   final String? modelUsed;
+  final Map<String, dynamic>? inputs;
 
   const AiPredictionResultScreen({
     super.key,
-    this.confidenceScore = 0.78,
+    this.confidenceScore = 0.50,
     this.riskTier = "Moderate",
-    this.modelUsed,
+    this.modelUsed = "Random Forest",
+    this.inputs,
   });
 
-  // Maps backend's risk_band ("Low"/"Moderate"/"High") to the badge text
   String get _displayTier {
-    switch (riskTier) {
-      case "Low":
+    switch (riskTier.toUpperCase()) {
+      case "LOW":
         return "LOW RISK";
-      case "High":
+      case "HIGH":
         return "HIGH RISK";
       default:
         return "MODERATE RISK";
     }
   }
 
-  // Maps risk_band to an accent color for the badge/progress bar
   Color get _riskColor {
-    switch (riskTier) {
-      case "Low":
-        return const Color(0xFF10B981); // green
-      case "High":
-        return const Color(0xFFEF4444); // red
+    switch (riskTier.toUpperCase()) {
+      case "LOW":
+        return const Color(0xFF10B981); // Emerald Green
+      case "HIGH":
+        return const Color(0xFFEF4444); // Crimson Red
       default:
-        return const Color(0xFF0D9488); // teal (moderate)
+        return const Color(0xFF0D9488); // Teal / Amber
     }
   }
 
-  // Simple risk-band-based messaging (backend only returns probability +
-  // band, not free text, so we generate readable copy here on the client)
-  List<Map<String, String>> get _possibleIssues {
-    switch (riskTier) {
-      case "High":
-        return [
-          {
-            "title": "Elevated Cardiovascular Risk",
-            "subtitle": "Your inputs indicate a significantly higher CVD risk profile",
-          },
-          {
-            "title": "Blood Pressure Concern",
-            "subtitle": "Consider having your blood pressure re-checked soon",
-          },
-        ];
-      case "Low":
-        return [
-          {
-            "title": "Low Cardiovascular Risk",
-            "subtitle": "Your current profile shows favorable risk indicators",
-          },
-        ];
-      default:
-        return [
-          {
-            "title": "Hypertension Risk",
-            "subtitle": "Borderline elevated systolic indicators",
-          },
-          {
-            "title": "Cardiovascular Stress",
-            "subtitle": "Slight variance in resting cardiac pulse",
-          },
-        ];
+  // Generates real, dynamic clinical observations based on the user's actual entered data
+  List<Map<String, String>> get _dynamicIssues {
+    List<Map<String, String>> issues = [];
+    final inData = inputs ?? {};
+
+    final apHi = (inData['ap_hi'] as num?)?.toDouble() ?? 120.0;
+    final apLo = (inData['ap_lo'] as num?)?.toDouble() ?? 80.0;
+    final chol = (inData['cholesterol'] as num?)?.toInt() ?? 1;
+    final gluc = (inData['gluc'] as num?)?.toInt() ?? 1;
+    final smoke = (inData['smoke'] as num?)?.toInt() ?? 0;
+
+    // Blood Pressure evaluation
+    if (apHi >= 140 || apLo >= 90) {
+      issues.add({
+        "title": "Stage 2 Hypertension ($apHi/$apLo mmHg)",
+        "subtitle": "Systolic or diastolic reading is significantly above normal thresholds.",
+      });
+    } else if (apHi >= 130 || apLo >= 80) {
+      issues.add({
+        "title": "Elevated Blood Pressure ($apHi/$apLo mmHg)",
+        "subtitle": "Borderline hypertension detected. Regular monitoring is advised.",
+      });
     }
+
+    // Cholesterol evaluation
+    if (chol == 3) {
+      issues.add({
+        "title": "Critical Cholesterol Level (Level 3)",
+        "subtitle": "Serum cholesterol is well above the desirable clinical limit.",
+      });
+    } else if (chol == 2) {
+      issues.add({
+        "title": "Borderline High Cholesterol (Level 2)",
+        "subtitle": "Elevated lipid profiles can contribute to arterial plaque accumulation.",
+      });
+    }
+
+    // Glucose evaluation
+    if (gluc >= 2) {
+      issues.add({
+        "title": "Elevated Blood Glucose (Level $gluc)",
+        "subtitle": "Higher glucose concentration combined with cardiovascular risk factors.",
+      });
+    }
+
+    // Lifestyle flags
+    if (smoke == 1) {
+      issues.add({
+        "title": "Active Smoking Factor",
+        "subtitle": "Tobacco use substantially accelerates arterial stiffness.",
+      });
+    }
+
+    // Fallback if no specific high risk factor is triggered
+    if (issues.isEmpty) {
+      if (riskTier.toUpperCase() == "LOW") {
+        issues.add({
+          "title": "Optimal Cardiovascular State",
+          "subtitle": "All input vitals and lifestyle parameters are within healthy baseline limits.",
+        });
+      } else {
+        issues.add({
+          "title": "Moderate Cardiovascular Variance",
+          "subtitle": "General cardiovascular risk score influenced by combined baseline parameters.",
+        });
+      }
+    }
+
+    return issues;
   }
 
-  String get _recommendationText {
-    switch (riskTier) {
-      case "High":
-        return "Please consult a cardiologist soon. Reduce sodium intake, monitor blood pressure daily, and avoid strenuous activity until reviewed.";
-      case "Low":
-        return "Keep up your healthy habits -- maintain regular exercise, balanced diet, and routine checkups.";
+  String get _dynamicRecommendation {
+    switch (riskTier.toUpperCase()) {
+      case "HIGH":
+        return "Immediate medical consultation recommended. Prioritize daily BP tracking, reduce dietary sodium under 2g/day, and consult a specialist.";
+      case "LOW":
+        return "Excellent! Maintain your regular aerobic activity, continue a balanced dietary routine, and undergo routine bi-annual checkups.";
       default:
-        return "Follow prescribed dietary checks, lower daily sodium, and maintain regular physical activity.";
+        return "Adopt lifestyle adjustments: decrease processed salt intake, maintain 30 minutes of daily brisk walking, and re-evaluate in 30 days.";
     }
-  }
-
-  void _showDoctorConsultSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(22.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.medical_services_rounded, color: Color(0xFF0284C7), size: 24),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Cardiologist Consultation",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                      ),
-                      Text(
-                        "Kulsum Begum Hospital • Tele-Health",
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 10),
-            const Text(
-              "Recommended Doctor:",
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: const Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Color(0xFFE2E8F0),
-                    child: Icon(Icons.person, color: Color(0xFF0F172A)),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Dr. Tariq Mahmood", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        Text("Consultant Cardiologist • Available", style: TextStyle(fontSize: 11, color: Color(0xFF10B981))),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Connecting to Tele-Health Appointment...")),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0082FB),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
-                ),
-                child: const Text("Book Appointment", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     const Color primaryNavy = Color(0xFF0F172A);
+    const Color primaryBlue = Color(0xFF0082FB);
     const Color surfaceBg = Color(0xFFF8FAFC);
-    final Color riskColor = _riskColor; // Dynamic based on backend risk_band
+    final Color riskColor = _riskColor;
+    final scorePercent = (confidenceScore * 100).toInt();
 
     return Scaffold(
       backgroundColor: surfaceBg,
       body: SafeArea(
         child: Column(
           children: [
-            // -------------------------------------------------------------
-            // 1. TOP APP BAR
-            // -------------------------------------------------------------
+            // 1. TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
               child: Row(
@@ -245,9 +178,7 @@ class AiPredictionResultScreen extends StatelessWidget {
               ),
             ),
 
-            // -------------------------------------------------------------
-            // 2. SCROLLABLE CONTENT
-            // -------------------------------------------------------------
+            // 2. SCROLLABLE BODY
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -281,7 +212,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Your Health Risk',
+                                    'Evaluated Risk Tier',
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
@@ -300,7 +231,6 @@ class AiPredictionResultScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              // Shield Icon Badge
                               Container(
                                 width: 56,
                                 height: 56,
@@ -310,7 +240,9 @@ class AiPredictionResultScreen extends StatelessWidget {
                                   border: Border.all(color: riskColor.withValues(alpha: 0.25)),
                                 ),
                                 child: Icon(
-                                  riskTier == "High" ? Icons.warning_amber_rounded : Icons.shield_outlined,
+                                  riskTier.toUpperCase() == "HIGH"
+                                      ? Icons.warning_amber_rounded
+                                      : Icons.shield_outlined,
                                   color: riskColor,
                                   size: 30,
                                 ),
@@ -320,12 +252,11 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                           const SizedBox(height: 20),
 
-                          // Confidence Score Row & Bar
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Confidence Score',
+                                'Risk Probability',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -333,9 +264,9 @@ class AiPredictionResultScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${(confidenceScore * 100).toInt()}%',
+                                '$scorePercent%',
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   color: primaryNavy,
                                 ),
@@ -346,18 +277,18 @@ class AiPredictionResultScreen extends StatelessWidget {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
-                              value: confidenceScore,
-                              minHeight: 8,
+                              value: confidenceScore.clamp(0.0, 1.0),
+                              minHeight: 9,
                               backgroundColor: Colors.grey.shade200,
-                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0082FB)),
+                              valueColor: AlwaysStoppedAnimation<Color>(riskColor),
                             ),
                           ),
                           if (modelUsed != null) ...[
                             const SizedBox(height: 10),
                             Text(
-                              'Model: $modelUsed',
+                              'Inference Model: $modelUsed',
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: Colors.grey.shade400,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -369,7 +300,7 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
-                    // B. POSSIBLE HEALTH ISSUES CARD
+                    // B. DYNAMIC HEALTH ISSUES CARD
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
@@ -393,7 +324,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                               Icon(Icons.insights_rounded, color: primaryNavy, size: 18),
                               SizedBox(width: 8),
                               Text(
-                                'Possible Health Issues',
+                                'Identified Key Factors',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -404,11 +335,12 @@ class AiPredictionResultScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          for (int i = 0; i < _possibleIssues.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 10),
+                          for (int i = 0; i < _dynamicIssues.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 12),
                             _buildIssueRow(
-                              _possibleIssues[i]["title"]!,
-                              _possibleIssues[i]["subtitle"]!,
+                              _dynamicIssues[i]["title"]!,
+                              _dynamicIssues[i]["subtitle"]!,
+                              riskColor,
                             ),
                           ],
                         ],
@@ -417,7 +349,7 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
-                    // C. RECOMMENDATION ACTION CARD
+                    // C. RECOMMENDATION CARD
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
@@ -440,7 +372,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  'Recommendation',
+                                  'Action Recommendation',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
@@ -450,7 +382,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  _recommendationText,
+                                  _dynamicRecommendation,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.blueGrey.shade600,
@@ -461,19 +393,18 @@ class AiPredictionResultScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          // Medical Kit Graphic
                           Container(
-                            width: 64,
-                            height: 64,
+                            width: 60,
+                            height: 60,
                             decoration: BoxDecoration(
                               color: const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0xFF0082FB).withValues(alpha: 0.2)),
+                              border: Border.all(color: primaryBlue.withValues(alpha: 0.2)),
                             ),
                             child: const Icon(
                               Icons.medical_information_rounded,
-                              color: Color(0xFF0082FB),
-                              size: 32,
+                              color: primaryBlue,
+                              size: 30,
                             ),
                           ),
                         ],
@@ -482,10 +413,7 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 24),
 
-                    // -------------------------------------------------------------
                     // 3. ACTION BUTTONS
-                    // -------------------------------------------------------------
-                    // Primary: View Recommendations
                     Container(
                       width: double.infinity,
                       height: 52,
@@ -505,21 +433,18 @@ class AiPredictionResultScreen extends StatelessWidget {
                         ],
                       ),
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/recommendations');
-                        },
+                        onPressed: () => Navigator.pushReplacementNamed(context, '/history'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                         ),
                         child: const Text(
-                          "View Recommendations",
+                          "View Full History",
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
@@ -527,36 +452,35 @@ class AiPredictionResultScreen extends StatelessWidget {
 
                     const SizedBox(height: 12),
 
-                   // Secondary: Consult Doctor
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ConsultDoctorScreen(),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ConsultDoctorScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: Colors.grey.shade300, width: 1.2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                        child: const Text(
+                          "Consult Doctor",
+                          style: TextStyle(
+                            color: primaryNavy,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: BorderSide(color: Colors.grey.shade300, width: 1.2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
                     ),
-                  ),
-                  child: const Text(
-                    "Consult Doctor",
-                    style: TextStyle(
-                      color: primaryNavy,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
 
                     const SizedBox(height: 20),
                   ],
@@ -569,10 +493,7 @@ class AiPredictionResultScreen extends StatelessWidget {
     );
   }
 
-  // -------------------------------------------------------------
-  // 🧱 HELPER WIDGETS
-  // -------------------------------------------------------------
-  Widget _buildIssueRow(String title, String subtitle) {
+  Widget _buildIssueRow(String title, String subtitle, Color bulletColor) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -580,8 +501,8 @@ class AiPredictionResultScreen extends StatelessWidget {
           margin: const EdgeInsets.only(top: 5),
           width: 8,
           height: 8,
-          decoration: const BoxDecoration(
-            color: Color(0xFF0D9488),
+          decoration: BoxDecoration(
+            color: bulletColor,
             shape: BoxShape.circle,
           ),
         ),
@@ -598,6 +519,7 @@ class AiPredictionResultScreen extends StatelessWidget {
                   color: Color(0xFF0F172A),
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
                 style: TextStyle(
