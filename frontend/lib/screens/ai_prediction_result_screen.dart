@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'consult_doctor_screen.dart';
+import 'recommendations_screen.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
@@ -447,6 +448,42 @@ Column(
                             color: Colors.white,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => RecommendationsScreen(
+                                riskTier: riskTier,
+                                inputs: inputs,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.eco_rounded, color: riskColor, size: 18),
+                        label: Text(
+                          "View Personalized Recommendations",
+                          style: TextStyle(
+                            color: riskColor,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: riskColor.withValues(alpha: 0.4), width: 1.2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
                           ),
                         ),
                       ),

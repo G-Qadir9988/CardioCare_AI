@@ -72,7 +72,6 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
         if (!mounted) return;
         setState(() => _isLoading = false);
 
-        // 👉 PUT IT HERE (Replaces previous Navigator block)
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -80,7 +79,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
               confidenceScore: (result['cvd_probability'] as num).toDouble(),
               riskTier: result['risk_band'] as String,
               modelUsed: result['model_used'] as String?,
-              inputs: healthData, // <--- Passes the exact form data entered
+              inputs: healthData,
             ),
           ),
         );

@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
 import 'emergency_guide_screen.dart';
+import 'services/alerts_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,6 +18,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final int _selectedIndex = 0;
   bool _isLoading = true;
+  final AlertsService _alertsService = AlertsService();
+  int _unreadAlertCount = 0;
 
   // Live Averages & Assessment Metrics
   int _avgApHi = 120;
@@ -36,6 +39,20 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _fetchAndComputeDashboardData();
+    _fetchUnreadAlertCount();
+  }
+
+  /// Powers the red badge on the notification bell -- real count of
+  /// unacknowledged High-CVD-risk alerts from the backend (Module 6.5).
+  Future<void> _fetchUnreadAlertCount() async {
+    try {
+      final alerts = await _alertsService.fetchAlerts(unacknowledgedOnly: true);
+      if (!mounted) return;
+      setState(() => _unreadAlertCount = alerts.length);
+    } catch (e) {
+      // Non-blocking: badge just stays hidden if the backend is unreachable.
+      debugPrint("Error loading unread alert count: $e");
+    }
   }
 
   String get _todayFormatted {
@@ -169,7 +186,12 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: surfaceBg,
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _fetchAndComputeDashboardData,
+          onRefresh: () async {
+            await Future.wait([
+              _fetchAndComputeDashboardData(),
+              _fetchUnreadAlertCount(),
+            ]);
+          },
           color: primaryBlue,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -216,7 +238,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Notification Bell (Navigates to /notifications)
                     InkWell(
                       borderRadius: BorderRadius.circular(14),
-                      onTap: () => Navigator.pushNamed(context, '/notifications'),
+                      onTap: () async {
+                        await Navigator.pushNamed(context, '/notifications');
+                        // Refresh the badge in case alerts were read/acknowledged.
+                        _fetchUnreadAlertCount();
+                      },
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
@@ -235,21 +261,26 @@ class _HomeScreenState extends State<HomeScreen> {
                           clipBehavior: Clip.none,
                           children: [
                             const Icon(Icons.notifications_none_rounded, color: primaryNavy, size: 22),
-                            Positioned(
-                              top: -4,
-                              right: -4,
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFEF4444),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Text(
-                                  "1",
-                                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                            if (_unreadAlertCount > 0)
+                              Positioned(
+                                top: -4,
+                                right: -4,
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFEF4444),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    _unreadAlertCount > 9 ? "9+" : "$_unreadAlertCount",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
