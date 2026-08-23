@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'terms_conditions_screen.dart';
 
 
 class SignupScreen extends StatefulWidget {
@@ -406,13 +408,22 @@ class _SignupScreenState extends State<SignupScreen> {
                           TextSpan(
                             text: 'I agree to the ',
                             style: TextStyle(fontSize: 12, color: Colors.blueGrey.shade700),
-                            children: const [
+                            children: [
                               TextSpan(
                                 text: 'Terms & Conditions',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: primaryBlue,
                                 ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => const TermsConditionsScreen(),
+                                      ),
+                                    );
+                                  },
                               ),
                             ],
                           ),
