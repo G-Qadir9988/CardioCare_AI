@@ -21,6 +21,8 @@ import 'screens/personal_information_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/consult_doctor_screen.dart';
 import 'screens/emergency_guide_screen.dart'; // <-- Added Emergency Screen
+import 'screens/help_support_screen.dart';
+import 'screens/about_us_screen.dart';
 
 /// Global navigator key so PushNotificationService can navigate to the
 /// Notifications screen from a tapped push, even without a BuildContext
@@ -76,6 +78,8 @@ class CardioCareApp extends StatelessWidget {
         '/settings': (context) => const SettingsScreen(),
         '/consult_doctor': (context) => const ConsultDoctorScreen(),
         '/emergency': (context) => const EmergencyGuideScreen(), // <-- Registered route
+        '/help_support': (context) => const HelpSupportScreen(),
+        '/about_us': (context) => const AboutUsScreen(),
       },
     );
   }

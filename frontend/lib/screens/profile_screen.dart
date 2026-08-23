@@ -6,6 +6,8 @@ import 'services/user_service.dart';
 import 'personal_information_screen.dart';
 import 'settings_screen.dart';
 import 'medications_screen.dart';
+import 'help_support_screen.dart';
+import 'about_us_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -382,7 +384,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       iconColor: const Color(0xFFD97706),
                       iconBg: const Color(0xFFFFFBEB),
                       title: 'Help & Support',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const HelpSupportScreen()),
+                        );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
@@ -390,7 +397,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       iconColor: const Color(0xFF2563EB),
                       iconBg: const Color(0xFFEFF6FF),
                       title: 'About Us',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const AboutUsScreen()),
+                        );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
