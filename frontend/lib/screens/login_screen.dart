@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'services/push_notification_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -82,6 +83,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
       if (mounted) {
         setState(() => _isLoading = false);
+        // Register this device for push notifications now that we have a
+        // logged-in user (High CVD risk alerts push here -- see
+        // modules/prediction/routes.py on the backend).
+        PushNotificationService.instance.syncTokenWithBackend();
         Navigator.pushReplacementNamed(context, '/home');
       }
     } on FirebaseAuthException {

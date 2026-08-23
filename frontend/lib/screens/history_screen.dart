@@ -514,7 +514,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 else if (_errorMessage != null)
                   Center(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 30.0),
+                      padding: const EdgeInsets.symmetric(vertical: 30.0),
                       child: Column(
                         children: [
                           Icon(Icons.cloud_off_rounded,

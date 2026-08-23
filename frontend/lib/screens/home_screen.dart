@@ -7,6 +7,7 @@ import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
 import 'emergency_guide_screen.dart';
 import 'services/alerts_service.dart';
+import 'services/api_config.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,8 +33,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Raw inputs from the latest prediction for dynamic AI analysis
   Map<String, dynamic> _latestInputs = {};
-
-  static const String _baseUrl = "http://127.0.0.1:8000";
 
   @override
   void initState() {
@@ -83,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final token = await user.getIdToken();
       final response = await http.get(
-        Uri.parse('$_baseUrl/history'),
+        Uri.parse('${ApiConfig.baseUrl}/history'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

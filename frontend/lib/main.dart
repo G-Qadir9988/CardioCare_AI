@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart';
 
+import 'screens/services/push_notification_service.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
@@ -20,12 +22,26 @@ import 'screens/settings_screen.dart';
 import 'screens/consult_doctor_screen.dart';
 import 'screens/emergency_guide_screen.dart'; // <-- Added Emergency Screen
 
+/// Global navigator key so PushNotificationService can navigate to the
+/// Notifications screen from a tapped push, even without a BuildContext
+/// (e.g. app launched cold by tapping a notification).
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Must be registered before runApp() -- handles pushes that arrive while
+  // the app is backgrounded or fully terminated.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
   runApp(const CardioCareApp());
+
+  // Fire-and-forget: sets up notification channels/listeners, requests
+  // permission, and syncs the FCM token if someone is already logged in.
+  PushNotificationService.instance.init(navigatorKey);
 }
 
 class CardioCareApp extends StatelessWidget {
@@ -36,6 +52,7 @@ class CardioCareApp extends StatelessWidget {
     return MaterialApp(
       title: 'CardioCare AI',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
       theme: ThemeData(
         fontFamily: 'Roboto',
         useMaterial3: true,
