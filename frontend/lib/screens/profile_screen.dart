@@ -7,8 +7,8 @@ import 'personal_information_screen.dart';
 import 'settings_screen.dart';
 import 'medications_screen.dart';
 import 'help_support_screen.dart';
-import 'about_us_screen.dart';
 
+// line no. 401 to get about us screen
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -329,19 +329,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   children: [
                     _buildMenuItem(
-                icon: Icons.person_outline_rounded,
-                iconColor: const Color(0xFF0284C7),
-                iconBg: const Color(0xFFE0F2FE),
-                title: 'Personal Information',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PersonalInformationScreen(),
-                    ),
-                  );
-                },
-              
+                      icon: Icons.person_outline_rounded,
+                      iconColor: const Color(0xFF0284C7),
+                      iconBg: const Color(0xFFE0F2FE),
+                      title: 'Personal Information',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const PersonalInformationScreen(),
+                          ),
+                        );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
@@ -354,30 +354,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     _buildDivider(),
                     _buildMenuItem(
-  icon: Icons.medication_outlined,
-  iconColor: const Color(0xFF00A3B5),
-  iconBg: const Color(0xFFE0F7FA),
-  title: 'Medications',
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const MedicationsScreen()),
-    );
-  },
-),
+                      icon: Icons.medication_outlined,
+                      iconColor: const Color(0xFF00A3B5),
+                      iconBg: const Color(0xFFE0F7FA),
+                      title: 'Medications',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const MedicationsScreen()),
+                        );
+                      },
+                    ),
                     _buildDivider(),
-                   _buildMenuItem(
-  icon: Icons.settings_outlined,
-  iconColor: const Color(0xFF64748B),
-  iconBg: const Color(0xFFF1F5F9),
-  title: 'Settings',
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SettingsScreen()),
-    );
-  },
-),
+                    _buildMenuItem(
+                      icon: Icons.settings_outlined,
+                      iconColor: const Color(0xFF64748B),
+                      iconBg: const Color(0xFFF1F5F9),
+                      title: 'Settings',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const SettingsScreen()),
+                        );
+                      },
+                    ),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.help_outline_rounded,
@@ -387,7 +389,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const HelpSupportScreen()),
+                          MaterialPageRoute(
+                              builder: (context) => const HelpSupportScreen()),
                         );
                       },
                     ),
@@ -398,10 +401,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       iconBg: const Color(0xFFEFF6FF),
                       title: 'About Us',
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const AboutUsScreen()),
-                        );
+                        // TODO: Temporarily disabled -- fix later
+                       // Navigator.push(
+                        //   context,
+                        //  MaterialPageRoute(builder: (context) => const AboutUsScreen()),
+                        // );
                       },
                     ),
                     _buildDivider(),

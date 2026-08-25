@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,6 +9,7 @@ import 'add_health_data_screen.dart';
 import 'emergency_guide_screen.dart';
 import 'services/alerts_service.dart';
 import 'services/api_config.dart';
+import 'services/user_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final int _selectedIndex = 0;
   bool _isLoading = true;
   final AlertsService _alertsService = AlertsService();
+  final UserService _userService = UserService();
   int _unreadAlertCount = 0;
 
   // Live Averages & Assessment Metrics
@@ -204,10 +207,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(
-                          radius: 26,
-                          backgroundColor: Color(0xFFE2E8F0),
-                          child: Icon(Icons.person, color: primaryNavy, size: 28),
+                        StreamBuilder<UserModel?>(
+                          stream: _userService.currentUserStream,
+                          builder: (context, snapshot) {
+                            final String? base64Img = snapshot.data?.profileBase64;
+                            final Uint8List? imageBytes =
+                                (base64Img != null && base64Img.isNotEmpty)
+                                    ? base64Decode(base64Img)
+                                    : null;
+
+                            return CircleAvatar(
+                              radius: 26,
+                              backgroundColor: const Color(0xFFE2E8F0),
+                              backgroundImage:
+                                  imageBytes != null ? MemoryImage(imageBytes) : null,
+                              child: imageBytes == null
+                                  ? const Icon(Icons.person, color: primaryNavy, size: 28)
+                                  : null,
+                            );
+                          },
                         ),
                         const SizedBox(width: 14),
                         Column(

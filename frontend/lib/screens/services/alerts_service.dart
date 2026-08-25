@@ -73,6 +73,31 @@ class AlertsService {
     }
   }
 
+  /// Permanently dismisses (deletes) an alert on the backend so it doesn't
+  /// come back on the next fetch/refresh. Used by the "Dismiss" button.
+  Future<void> dismissAlert(String alertId) async {
+    final idToken = await _getIdToken();
+
+    http.Response response;
+    try {
+      response = await http.delete(
+        Uri.parse('${ApiConfig.baseUrl}/alerts/$alertId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $idToken',
+        },
+      ).timeout(const Duration(seconds: 15));
+    } catch (e) {
+      throw Exception(
+        "Could not reach the server. Make sure the backend is running.",
+      );
+    }
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to dismiss alert.");
+    }
+  }
+
   Future<String> _getIdToken() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {

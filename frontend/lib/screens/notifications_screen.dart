@@ -70,6 +70,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   // for this session so the UI can still respond to a tap.
   final Set<String> _locallyReadIds = {};
 
+  // Meds/routine items have no backend "delete" either -- track dismissed
+  // ones locally so they stay hidden for the rest of this session even
+  // after a pull-to-refresh (alerts are actually deleted on the backend,
+  // see _dismissNotification below, so they don't need this).
+  final Set<String> _locallyDismissedIds = {};
+
   List<_NotificationItem> _notifications = [];
 
   @override
@@ -264,7 +270,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
 
     // Newest alerts first, then meds, then the routine card at the bottom.
-    final combined = [...alerts, ...meds, ...routine];
+    // Filter out anything dismissed earlier this session (meds/routine have
+    // no backend delete, so this is how we keep them hidden after refresh).
+    final combined = [...alerts, ...meds, ...routine]
+        .where((n) => !_locallyDismissedIds.contains(_dismissKey(n)))
+        .toList();
 
     if (!mounted) return;
     setState(() {
@@ -304,6 +314,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }
     } else {
       _locallyReadIds.add(item.source == 'medication' ? 'med_${item.id}' : item.id);
+    }
+  }
+
+  String _dismissKey(_NotificationItem item) =>
+      item.source == 'medication' ? 'med_${item.id}' : item.id;
+
+  /// Called by the "Dismiss" button in the notification detail sheet.
+  /// Removes the card from the visible list right away. For real backend
+  /// alerts it also deletes the alert on the server so it won't come back
+  /// on the next refresh; meds/routine items are hidden for this session
+  /// only, since they're derived/live data rather than a deletable record.
+  Future<void> _dismissNotification(_NotificationItem item) async {
+    setState(() {
+      _locallyDismissedIds.add(_dismissKey(item));
+      _notifications.removeWhere((n) => n.id == item.id && n.source == item.source);
+    });
+
+    if (item.source == 'alert') {
+      try {
+        await _alertsService.dismissAlert(item.id);
+      } catch (e) {
+        // Backend delete failed -- don't fight the user by bringing the
+        // card back; just let them know it may reappear on next refresh.
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Dismissed, but couldn't sync with the server."),
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -422,7 +463,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               width: double.infinity,
               height: 46,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _dismissNotification(item);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0F172A),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
