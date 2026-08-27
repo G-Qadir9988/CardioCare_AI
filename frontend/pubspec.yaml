@@ -43,3 +43,4 @@ flutter:
   assets:             # <-- Only one 'assets:' key
     - assets/images/logo.png
     - assets/images/splash_bg.png
+    - assets/animations/

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:lottie/lottie.dart';
 
 import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
@@ -363,7 +364,25 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: const Color(0xFF0891B2).withValues(alpha: 0.3),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.favorite_rounded, color: Color(0xFF22D3EE), size: 26),
+                            child: ClipOval(
+                              child: Lottie.asset(
+                                'assets/animations/heartbeat.json',
+                                width: 52,
+                                height: 52,
+                                fit: BoxFit.cover,
+                                repeat: true,
+                                errorBuilder: (context, error, stackTrace) {
+                                  // Falls back to the static icon if the
+                                  // Lottie file hasn't been added yet, so
+                                  // the app never crashes over a missing asset.
+                                  return const Icon(
+                                    Icons.favorite_rounded,
+                                    color: Color(0xFF22D3EE),
+                                    size: 26,
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                         ],
                       ),
