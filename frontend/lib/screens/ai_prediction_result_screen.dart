@@ -1,6 +1,10 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 import 'consult_doctor_screen.dart';
 import 'recommendations_screen.dart';
+import 'services/pdf_report_service.dart';
+import 'services/user_service.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
@@ -312,6 +316,58 @@ class AiPredictionResultScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Generates the PDF report and opens the native share/save sheet so the
+  // user can save it to Files/Downloads, send it to a doctor, etc. Loading
+  // dialog is always closed exactly once, whether generation succeeds or fails.
+  Future<void> _downloadReport(BuildContext context) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      ),
+    );
+
+    Uint8List? pdfBytes;
+    try {
+      String patientName = 'Patient';
+      try {
+        final user = await UserService().currentUserStream.first;
+        if (user != null && user.fullName.trim().isNotEmpty) {
+          patientName = user.fullName;
+        }
+      } catch (_) {
+        // Fall back to the generic "Patient" label if the profile can't be read.
+      }
+
+      pdfBytes = await PdfReportService.generate(
+        patientName: patientName,
+        riskTier: riskTier,
+        confidenceScore: confidenceScore,
+        modelUsed: modelUsed ?? 'Random Forest',
+        inputs: inputs ?? {},
+        keyFactors: _dynamicIssues,
+        recommendation: _dynamicRecommendation,
+      );
+    } catch (_) {
+      pdfBytes = null;
+    }
+
+    if (context.mounted) Navigator.pop(context); // close loading dialog
+
+    if (pdfBytes == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't generate the report. Please try again.")),
+        );
+      }
+      return;
+    }
+
+    final fileName = 'CardioCare_Report_${DateTime.now().millisecondsSinceEpoch}.pdf';
+    await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
   }
 
   @override
@@ -662,6 +718,31 @@ Column(
                     ),
 
                     const SizedBox(height: 24),
+
+                    // NEW: DOWNLOAD REPORT BUTTON
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _downloadReport(context),
+                        icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 20),
+                        label: const Text(
+                          "Download Report (PDF)",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryNavy,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
 
                     // 3. ACTION BUTTONS
                     Container(

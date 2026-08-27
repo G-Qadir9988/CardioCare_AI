@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -14,7 +13,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  bool _isProcessing = false;
 
   void _showSnackbar(String msg, {bool isError = false}) {
     if (!mounted) return;
@@ -231,88 +229,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  // Sanitize Firestore Timestamp objects for JSON encoding
-  dynamic _sanitizeData(dynamic data) {
-    if (data is Timestamp) {
-      return data.toDate().toIso8601String();
-    } else if (data is Map) {
-      return data.map((key, value) => MapEntry(key.toString(), _sanitizeData(value)));
-    } else if (data is List) {
-      return data.map((item) => _sanitizeData(item)).toList();
-    }
-    return data;
-  }
-
-  // 2. Download / Export Data
-  Future<void> _downloadUserData() async {
-    final User? user = _auth.currentUser;
-    if (user == null) {
-      _showSnackbar('User not authenticated.', isError: true);
-      return;
-    }
-
-    setState(() => _isProcessing = true);
-
-    try {
-      final DocumentSnapshot userDoc = await _firestore.collection('users').doc(user.uid).get();
-      final QuerySnapshot historySnapshot = await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .collection('predictions')
-          .get();
-
-      final List<dynamic> predictions = historySnapshot.docs
-          .map((d) => _sanitizeData(d.data()))
-          .toList();
-
-      final Map<String, dynamic> rawProfile = (userDoc.data() as Map<String, dynamic>?) ?? {};
-      final Map<String, dynamic> sanitizedProfile = _sanitizeData(rawProfile);
-
-      final Map<String, dynamic> exportPayload = {
-        'exportDate': DateTime.now().toIso8601String(),
-        'userId': user.uid,
-        'email': user.email,
-        'profileData': sanitizedProfile,
-        'healthPredictions': predictions,
-      };
-
-      final String prettyJson = const JsonEncoder.withIndent('  ').convert(exportPayload);
-      _showDownloadSuccessDialog(prettyJson);
-    } catch (e) {
-      _showSnackbar('Failed to export data: $e', isError: true);
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
-
-  void _showDownloadSuccessDialog(String jsonString) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981)),
-              SizedBox(width: 8),
-              Text('Data Ready', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          content: const Text(
-            'Your complete health records and personal information have been compiled successfully into a secure JSON archive.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close', style: TextStyle(color: Color(0xFF00A3B5), fontWeight: FontWeight.bold)),
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -644,18 +560,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _buildDivider(),
 
-                            // 5. Download My Data
-                            _buildSettingsTile(
-                              icon: Icons.download_rounded,
-                              iconColor: const Color(0xFF059669),
-                              iconBg: const Color(0xFFD1FAE5),
-                              title: 'Download My Data',
-                              subtitle: 'Download a copy of your data',
-                              onTap: _isProcessing ? null : _downloadUserData,
-                            ),
-                            _buildDivider(),
-
-                            // 6. Delete Account
+                            // 5. Delete Account
                             _buildSettingsTile(
                               icon: Icons.delete_outline_rounded,
                               iconColor: const Color(0xFFEF4444),
