@@ -89,12 +89,55 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         PushNotificationService.instance.syncTokenWithBackend();
         Navigator.pushReplacementNamed(context, '/home');
       }
-    } on FirebaseAuthException {
+    } on FirebaseAuthException catch (e) {
       setState(() => _isLoading = false);
-      // Handle auth errors...
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFFEF4444),
+            content: Text(_loginErrorMessage(e)),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFFEF4444),
+            content: Text("Something went wrong. Please try again."),
+          ),
+        );
+      }
     }
   }
 }
+
+  // Maps FirebaseAuthException codes to a message a user can actually act
+  // on. Wrong-password and user-not-found deliberately share one generic
+  // message ("Incorrect email or password") -- this is standard security
+  // practice (don't let a login form reveal whether an email is
+  // registered), and current Firebase Auth versions already collapse both
+  // cases into a single 'invalid-credential' code for the same reason.
+  String _loginErrorMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+      case 'wrong-password':
+      case 'user-not-found':
+        return "Incorrect email or password. Please try again.";
+      case 'invalid-email':
+        return "That email address looks invalid.";
+      case 'user-disabled':
+        return "This account has been disabled. Please contact support.";
+      case 'too-many-requests':
+        return "Too many failed attempts. Please wait a moment and try again.";
+      case 'network-request-failed':
+        return "Network error. Check your connection and try again.";
+      default:
+        return e.message ?? "Login failed. Please try again.";
+    }
+  }
 
  void _handleForgotPassword() {
   final TextEditingController resetEmailController = TextEditingController(

@@ -208,7 +208,21 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.person_rounded, size: 48, color: primaryBlue),
+                    child: ClipOval(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Image.asset(
+                          'assets/images/signup_icon.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            // Falls back to the plain icon if the flat
+                            // icon file hasn't been added yet, so the
+                            // screen never breaks over a missing asset.
+                            return const Icon(Icons.person_rounded, size: 48, color: primaryBlue);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 22),

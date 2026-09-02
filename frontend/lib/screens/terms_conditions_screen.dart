@@ -120,6 +120,31 @@ class TermsConditionsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF6FF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: primaryBlue.withValues(alpha: 0.25)),
+                    ),
+                    child: ClipOval(
+                      child: Padding(
+                        padding: const EdgeInsets.all(7.0),
+                        child: Image.asset(
+                          'assets/images/terms_icon.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            // Falls back to the plain icon if the flat
+                            // icon file hasn't been added yet, so the
+                            // screen never breaks over a missing asset.
+                            return const Icon(Icons.description_rounded, color: primaryBlue, size: 20);
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   const Text(
                     'Terms & Conditions',
                     style: TextStyle(
