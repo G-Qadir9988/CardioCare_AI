@@ -45,4 +45,19 @@ flutter:
     - assets/images/splash_bg.png
     - assets/images/signup_icon.png
     - assets/images/terms_icon.png
+    - assets/images/add_data_icon.png
+    - assets/images/ai_analysis_icon.png
+    - assets/images/reports_icon.png
+    - assets/images/ai_assistant_icon.png
+    - assets/images/emergency_icon.png
+    - assets/images/heart_rate_icon.png
+    - assets/images/blood_pressure_icon.png
+    - assets/images/blood_sugar_icon.png
+    - assets/images/personal_info_icon.png
+    - assets/images/medical_history_icon.png
+    - assets/images/medications_icon.png
+    - assets/images/settings_icon.png
+    - assets/images/help_support_icon.png
+    - assets/images/about_us_icon.png
+    - assets/images/logout_icon.png
     - assets/animations/

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'emergency_guide_screen.dart';
 import 'heart_healthy_nutrition_screen.dart';
 import 'cardio_exercise_routine_screen.dart';
+import 'widgets/app_bottom_nav.dart';
 
 class EducationScreen extends StatelessWidget {
   const EducationScreen({super.key});
@@ -218,54 +219,7 @@ class EducationScreen extends StatelessWidget {
       // -------------------------------------------------------------
       // 🧭 BOTTOM NAVIGATION BAR
       // -------------------------------------------------------------
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 3, // Education Tab Active
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF0284C7),
-        unselectedItemColor: Colors.grey.shade600,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontSize: 12),
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushReplacementNamed(context, '/home');
-          } else if (index == 1) {
-            Navigator.pushReplacementNamed(context, '/history');
-          } else if (index == 2) {
-            Navigator.pushReplacementNamed(context, '/chat');
-          } else if (index == 3) {
-            // Already on Education screen
-          } else if (index == 4) {
-            Navigator.pushReplacementNamed(context, '/profile');
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month_rounded),
-            label: 'History',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            activeIcon: Icon(Icons.chat_bubble_rounded),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.school_outlined),
-            activeIcon: Icon(Icons.school_rounded),
-            label: 'Education',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
     );
   }
 

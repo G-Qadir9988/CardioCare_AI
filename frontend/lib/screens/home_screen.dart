@@ -11,6 +11,7 @@ import 'emergency_guide_screen.dart';
 import 'services/alerts_service.dart';
 import 'services/api_config.dart';
 import 'services/user_service.dart';
+import 'widgets/app_bottom_nav.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,7 +21,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final int _selectedIndex = 0;
   bool _isLoading = true;
   final AlertsService _alertsService = AlertsService();
   final UserService _userService = UserService();
@@ -217,14 +217,39 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? base64Decode(base64Img)
                                     : null;
 
-                            return CircleAvatar(
-                              radius: 26,
-                              backgroundColor: const Color(0xFFE2E8F0),
-                              backgroundImage:
-                                  imageBytes != null ? MemoryImage(imageBytes) : null,
-                              child: imageBytes == null
-                                  ? const Icon(Icons.person, color: primaryNavy, size: 28)
-                                  : null,
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(2.5),
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color(0xFF0891B2),
+                                  ),
+                                  child: CircleAvatar(
+                                    radius: 24,
+                                    backgroundColor: const Color(0xFFE2E8F0),
+                                    backgroundImage:
+                                        imageBytes != null ? MemoryImage(imageBytes) : null,
+                                    child: imageBytes == null
+                                        ? const Icon(Icons.person, color: primaryNavy, size: 26)
+                                        : null,
+                                  ),
+                                ),
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: Container(
+                                    width: 13,
+                                    height: 13,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF22C55E),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             );
                           },
                         ),
@@ -232,12 +257,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              "Hello, $displayName 👋",
-                              style: const TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                                color: primaryNavy,
+                            Text.rich(
+                              TextSpan(
+                                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                                children: [
+                                  const TextSpan(text: "Hello, ", style: TextStyle(color: primaryNavy)),
+                                  TextSpan(
+                                    text: displayName,
+                                    style: const TextStyle(color: Color(0xFF0891B2)),
+                                  ),
+                                  const TextSpan(text: " 👋", style: TextStyle(color: primaryNavy)),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -401,6 +431,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             _buildHeroMetric(
                               icon: Icons.favorite_rounded,
+                              iconAsset: 'assets/images/heart_rate_icon.png',
                               iconColor: const Color(0xFF22D3EE),
                               label: "Heart Rate",
                               value: "$_avgHeartRate",
@@ -409,6 +440,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Container(width: 1, height: 38, color: Colors.white24),
                             _buildHeroMetric(
                               icon: Icons.water_drop_rounded,
+                              iconAsset: 'assets/images/blood_pressure_icon.png',
                               iconColor: const Color(0xFF38BDF8),
                               label: "Blood Pressure",
                               value: "$_avgApHi/$_avgApLo",
@@ -417,6 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Container(width: 1, height: 38, color: Colors.white24),
                             _buildHeroMetric(
                               icon: Icons.bloodtype_rounded,
+                              iconAsset: 'assets/images/blood_sugar_icon.png',
                               iconColor: const Color(0xFFA78BFA),
                               label: "Blood Sugar",
                               value: _avgGlucose == 1 ? "Normal" : "Elevated",
@@ -562,6 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 1. Add Data
                     _buildQuickAction(
                       icon: Icons.add_circle_outline_rounded,
+                      iconAsset: 'assets/images/add_data_icon.png',
                       label: "Add Data",
                       bgColor: const Color(0xFFE0F2FE),
                       iconColor: const Color(0xFF0284C7),
@@ -577,6 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 2. AI Analysis (Opens the AI Prediction Result Screen)
                     _buildQuickAction(
   icon: Icons.insert_chart_outlined_rounded,
+  iconAsset: 'assets/images/ai_analysis_icon.png',
   label: "AI Analysis",
   bgColor: const Color(0xFFE0E7FF),
   iconColor: const Color(0xFF4F46E5),
@@ -602,6 +637,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 3. Reports (Opens HistoryScreen)
                     _buildQuickAction(
                       icon: Icons.assignment_outlined,
+                      iconAsset: 'assets/images/reports_icon.png',
                       label: "Reports",
                       bgColor: const Color(0xFFFEF3C7),
                       iconColor: const Color(0xFFD97706),
@@ -611,6 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 4. AI Assistant (Opens ChatScreen)
                     _buildQuickAction(
                       icon: Icons.chat_bubble_outline_rounded,
+                      iconAsset: 'assets/images/ai_assistant_icon.png',
                       label: "AI Assistant",
                       bgColor: const Color(0xFFF3E8FF),
                       iconColor: const Color(0xFF9333EA),
@@ -620,6 +657,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 5. Emergency (Opens EmergencyGuideScreen)
                     _buildQuickAction(
                       icon: Icons.medical_services_outlined,
+                      iconAsset: 'assets/images/emergency_icon.png',
                       label: "Emergency",
                       bgColor: const Color(0xFFFEE2E2),
                       iconColor: const Color(0xFFDC2626),
@@ -641,56 +679,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       // 5. BOTTOM NAVIGATION BAR
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: primaryBlue,
-        unselectedItemColor: Colors.grey.shade500,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontSize: 12),
-        elevation: 12,
-        onTap: (index) {
-          if (index == 0) {
-            // Already on Home
-          } else if (index == 1) {
-            Navigator.pushReplacementNamed(context, '/history');
-          } else if (index == 2) {
-            Navigator.pushReplacementNamed(context, '/chat');
-          } else if (index == 3) {
-            Navigator.pushReplacementNamed(context, '/education');
-          } else if (index == 4) {
-            Navigator.pushReplacementNamed(context, '/profile');
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month_rounded),
-            label: 'History',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_outlined),
-            activeIcon: Icon(Icons.chat_rounded),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.school_outlined),
-            activeIcon: Icon(Icons.school_rounded),
-            label: 'Education',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
     );
   }
 
@@ -700,24 +689,54 @@ class _HomeScreenState extends State<HomeScreen> {
     required String label,
     required String value,
     required String unit,
+    String? iconAsset,
   }) {
     return Column(
       children: [
-        Icon(icon, color: iconColor, size: 18),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500),
+        SizedBox(
+          width: 20,
+          height: 20,
+          child: iconAsset == null
+              ? Icon(icon, color: iconColor, size: 18)
+              : Image.asset(
+                  iconAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    // Falls back to the Material icon if the flat icon
+                    // file hasn't been added yet, so this row never
+                    // breaks over a missing asset.
+                    return Icon(icon, color: iconColor, size: 18);
+                  },
+                ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 7),
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontSize: 9.5,
+            color: Colors.white.withValues(alpha: 0.55),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+        ),
+        const SizedBox(height: 5),
         Text(
           value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+            letterSpacing: -0.3,
+          ),
         ),
         const SizedBox(height: 2),
         Text(
           unit,
-          style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+          style: TextStyle(
+            fontSize: 8.5,
+            color: Colors.white.withValues(alpha: 0.38),
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -729,6 +748,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required Color bgColor,
     required Color iconColor,
     required VoidCallback onTap,
+    String? iconAsset,
   }) {
     return InkWell(
       onTap: onTap,
@@ -742,7 +762,21 @@ class _HomeScreenState extends State<HomeScreen> {
               color: bgColor,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: iconColor, size: 24),
+            child: iconAsset == null
+                ? Icon(icon, color: iconColor, size: 24)
+                : Padding(
+                    padding: const EdgeInsets.all(13.0),
+                    child: Image.asset(
+                      iconAsset,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Falls back to the Material icon if the flat
+                        // icon file hasn't been added yet, so the home
+                        // screen never breaks over a missing asset.
+                        return Icon(icon, color: iconColor, size: 24);
+                      },
+                    ),
+                  ),
           ),
           const SizedBox(height: 6),
           Text(
