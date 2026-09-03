@@ -141,56 +141,86 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const Color tealHeaderBg = Color(0xFF0A2E36);
+    const Color primaryTeal = Color(0xFF00A3B5);
+
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: tealHeaderBg,
       body: SafeArea(
         child: Column(
           children: [
-            // 1. TOP BAR
+            // 1. Dark Teal Top Header Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
               child: Row(
                 children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 4),
                   Container(
+                    width: 34,
+                    height: 34,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade200),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                      color: primaryTeal.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(
+                      'assets/images/help_support_icon.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.help_outline_rounded, color: primaryTeal, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Help & Support',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'A quick guide to every feature in the app.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF2FD1E5),
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ],
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: primaryNavy, size: 18),
-                      onPressed: () => Navigator.pop(context),
-                    ),
                   ),
-                  const SizedBox(width: 14),
-                  const Text(
-                    'Help & Support',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: primaryNavy,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
+                  const Icon(Icons.verified_user_outlined, color: primaryTeal, size: 24),
+                  const SizedBox(width: 6),
                 ],
               ),
             ),
 
-            // 2. SCROLLABLE BODY
+            // 2. Main Body Container (white rounded top, over the teal bg)
             Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: surfaceBg,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(28),
+                    topRight: Radius.circular(28),
+                  ),
+                ),
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     // ---- SECTION: How the app works ----
                     const Text(
                       'How CardioCare AI Works',
@@ -335,6 +365,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     const SizedBox(height: 24),
                   ],
                 ),
+              ),
               ),
             ),
           ],

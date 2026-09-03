@@ -460,6 +460,22 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 4),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: primaryTeal.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(
+                      'assets/images/medications_icon.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.medication_rounded, color: primaryTeal, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

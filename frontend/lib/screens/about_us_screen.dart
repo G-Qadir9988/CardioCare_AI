@@ -91,7 +91,14 @@ class AboutUsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 42),
+                            child: Image.asset(
+                              'assets/images/about_us_icon.png',
+                              width: 42,
+                              height: 42,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(Icons.favorite_rounded, color: Colors.white, size: 42),
+                            ),
                           ),
                           const SizedBox(height: 14),
                           const Text(
