@@ -256,12 +256,19 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                         ),
                         const SizedBox(width: 4),
                         Container(
+                          width: 34,
+                          height: 34,
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: primaryTeal.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.favorite_rounded, color: primaryTeal, size: 22),
+                          child: Image.asset(
+                            'assets/images/personal_info_icon.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(Icons.favorite_rounded, color: primaryTeal, size: 22),
+                          ),
                         ),
                         const SizedBox(width: 10),
                         const Expanded(

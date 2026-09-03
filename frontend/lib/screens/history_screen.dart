@@ -218,14 +218,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             Navigator.pushReplacementNamed(context, '/home'),
                       ),
                     ),
-                    const Text(
-                      'Health History',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: primaryNavy,
-                        letterSpacing: -0.3,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6FFFA),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Image.asset(
+                            'assets/images/medical_history_icon.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(Icons.assignment_outlined, color: primaryNavy, size: 16),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Health History',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            color: primaryNavy,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
                     ),
                     Container(
                       decoration: BoxDecoration(

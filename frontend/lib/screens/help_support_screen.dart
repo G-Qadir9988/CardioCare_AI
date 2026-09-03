@@ -22,6 +22,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   final List<Map<String, dynamic>> _guideItems = [
     {
       'icon': Icons.favorite_rounded,
+      'iconAsset': 'assets/images/health_overview_icon.png',
       'color': const Color(0xFF0EA5E9),
       'title': 'Health Overview (Home)',
       'body':
@@ -32,6 +33,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.auto_awesome_rounded,
+      'iconAsset': 'assets/images/ai_prediction_icon.png',
       'color': const Color(0xFF8B5CF6),
       'title': 'AI Prediction',
       'body':
@@ -42,6 +44,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.insights_rounded,
+      'iconAsset': 'assets/images/average_trends_icon.png',
       'color': const Color(0xFF10B981),
       'title': 'Average Prediction & Trends',
       'body':
@@ -52,6 +55,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.eco_rounded,
+      'iconAsset': 'assets/images/personalized_recommendations_icon.png',
       'color': const Color(0xFF059669),
       'title': 'Personalized Recommendations',
       'body':
@@ -61,6 +65,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.chat_bubble_rounded,
+      'iconAsset': 'assets/images/ai_chat_assistant_icon.png',
       'color': const Color(0xFF0284C7),
       'title': 'AI Chat Assistant',
       'body':
@@ -70,6 +75,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.warning_amber_rounded,
+      'iconAsset': 'assets/images/emergency_guide_icon.png',
       'color': const Color(0xFFEF4444),
       'title': 'Emergency Guide',
       'body':
@@ -79,6 +85,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     },
     {
       'icon': Icons.notifications_active_rounded,
+      'iconAsset': 'assets/images/alerts_notifications_icon.png',
       'color': const Color(0xFFD97706),
       'title': 'Alerts & Notifications',
       'body':
@@ -379,7 +386,18 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       color: (item['color'] as Color).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(item['icon'] as IconData, color: item['color'] as Color, size: 20),
+                    padding: const EdgeInsets.all(9),
+                    child: item['iconAsset'] == null
+                        ? Icon(item['icon'] as IconData, color: item['color'] as Color, size: 20)
+                        : Image.asset(
+                            item['iconAsset'] as String,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              item['icon'] as IconData,
+                              color: item['color'] as Color,
+                              size: 20,
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

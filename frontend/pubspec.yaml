@@ -60,4 +60,16 @@ flutter:
     - assets/images/help_support_icon.png
     - assets/images/about_us_icon.png
     - assets/images/logout_icon.png
+    - assets/images/edit_profile_icon.png
+    - assets/images/change_password_icon.png
+    - assets/images/privacy_settings_icon.png
+    - assets/images/data_privacy_icon.png
+    - assets/images/delete_account_icon.png
+    - assets/images/health_overview_icon.png
+    - assets/images/ai_prediction_icon.png
+    - assets/images/average_trends_icon.png
+    - assets/images/personalized_recommendations_icon.png
+    - assets/images/ai_chat_assistant_icon.png
+    - assets/images/emergency_guide_icon.png
+    - assets/images/alerts_notifications_icon.png
     - assets/animations/

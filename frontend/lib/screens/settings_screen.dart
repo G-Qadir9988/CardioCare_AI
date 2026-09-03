@@ -506,6 +506,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.person_outline_rounded,
                               iconColor: const Color(0xFF0284C7),
                               iconBg: const Color(0xFFE0F2FE),
+                              iconAsset: 'assets/images/edit_profile_icon.png',
                               title: 'Edit Profile',
                               subtitle: 'Update your personal information',
                               onTap: () {
@@ -522,6 +523,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.lock_outline_rounded,
                               iconColor: const Color(0xFF9333EA),
                               iconBg: const Color(0xFFF3E8FF),
+                              iconAsset: 'assets/images/change_password_icon.png',
                               title: 'Change Password',
                               subtitle: 'Update your password regularly',
                               onTap: _openChangePasswordSheet,
@@ -533,6 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.shield_outlined,
                               iconColor: const Color(0xFF10B981),
                               iconBg: const Color(0xFFD1FAE5),
+                              iconAsset: 'assets/images/privacy_settings_icon.png',
                               title: 'Privacy Settings',
                               subtitle: 'Control who can see your information',
                               onTap: () {
@@ -549,6 +552,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.description_outlined,
                               iconColor: const Color(0xFF2563EB),
                               iconBg: const Color(0xFFDBEAFE),
+                              iconAsset: 'assets/images/data_privacy_icon.png',
                               title: 'Data & Privacy',
                               subtitle: 'Manage how your data is used',
                               onTap: () {
@@ -565,6 +569,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.delete_outline_rounded,
                               iconColor: const Color(0xFFEF4444),
                               iconBg: const Color(0xFFFEE2E2),
+                              iconAsset: 'assets/images/delete_account_icon.png',
                               title: 'Delete Account',
                               subtitle: 'Permanently delete your account',
                               onTap: _confirmAccountDeletion,
@@ -637,6 +642,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required String subtitle,
     required VoidCallback? onTap,
     bool isDestructive = false,
+    String? iconAsset,
   }) {
     return InkWell(
       onTap: onTap,
@@ -646,12 +652,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Row(
           children: [
             Container(
+              width: 40,
+              height: 40,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: iconBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: iconAsset == null
+                  ? Icon(icon, color: iconColor, size: 20)
+                  : Image.asset(
+                      iconAsset,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(icon, color: iconColor, size: 20),
+                    ),
             ),
             const SizedBox(width: 14),
             Expanded(
