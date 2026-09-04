@@ -299,15 +299,34 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Center(
-                      child: Text(
-                        'Nearby Cardiac Hospitals',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: primaryNavy,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: Image.asset(
+                              'assets/images/nearby_hospitals_icon.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                // Falls back to a Material icon if the flat
+                                // icon file hasn't been added/renamed yet.
+                                return const Icon(Icons.local_hospital_rounded, color: primaryNavy, size: 18);
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Nearby Cardiac Hospitals',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: primaryNavy,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -686,4 +705,3 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
     );
   }
 }
-

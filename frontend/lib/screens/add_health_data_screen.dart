@@ -171,15 +171,34 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Center(
-                        child: Text(
-                          'Add Health Data',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: primaryNavy,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: Image.asset(
+                                'assets/images/add_health_data_title_icon.png',
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  // Falls back to a Material icon if the flat
+                                  // icon file hasn't been added/renamed yet.
+                                  return const Icon(Icons.favorite_rounded, color: primaryNavy, size: 22);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Add Health Data',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: primaryNavy,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -253,6 +272,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.cake_rounded,
                   iconColor: const Color(0xFFEF4444),
                   iconBg: const Color(0xFFFEE2E2),
+                  iconAsset: 'assets/images/age_icon.png',
                   label: 'Age',
                   unit: 'years',
                   controller: _ageController,
@@ -266,6 +286,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.wc_rounded,
                   iconColor: const Color(0xFF8B5CF6),
                   iconBg: const Color(0xFFEDE9FE),
+                  iconAsset: 'assets/images/gender_icon.png',
                   label: 'Gender',
                   unit: 'biological',
                   value: _gender,
@@ -284,6 +305,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.monitor_weight_outlined,
                   iconColor: const Color(0xFF6366F1),
                   iconBg: const Color(0xFFEEF2FF),
+                  iconAsset: 'assets/images/weight_icon.png',
                   label: 'Weight',
                   unit: 'kg',
                   controller: _weightController,
@@ -297,6 +319,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.water_drop_rounded,
                   iconColor: const Color(0xFF10B981),
                   iconBg: const Color(0xFFD1FAE5),
+                  iconAsset: 'assets/images/systolic_bp_icon.png',
                   label: 'Systolic Blood Pressure (ap_hi)',
                   unit: 'mmHg',
                   controller: _apHiController,
@@ -310,6 +333,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.opacity_rounded,
                   iconColor: const Color(0xFF14B8A6),
                   iconBg: const Color(0xFFCCFBF1),
+                  iconAsset: 'assets/images/diastolic_bp_icon.png',
                   label: 'Diastolic Blood Pressure (ap_lo)',
                   unit: 'mmHg',
                   controller: _apLoController,
@@ -323,6 +347,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.bubble_chart_rounded,
                   iconColor: const Color(0xFFF59E0B),
                   iconBg: const Color(0xFFFEF3C7),
+                  iconAsset: 'assets/images/cholesterol_icon.png',
                   label: 'Cholesterol Level',
                   unit: 'test category',
                   value: _cholesterol,
@@ -339,6 +364,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.bloodtype_rounded,
                   iconColor: const Color(0xFFF97316),
                   iconBg: const Color(0xFFFFEDD5),
+                  iconAsset: 'assets/images/glucose_icon.png',
                   label: 'Glucose Level',
                   unit: 'fasting/random',
                   value: _glucose,
@@ -355,6 +381,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.smoking_rooms_rounded,
                   iconColor: const Color(0xFF64748B),
                   iconBg: const Color(0xFFF1F5F9),
+                  iconAsset: 'assets/images/smoking_icon.png',
                   label: 'Smoking Habit',
                   unit: 'lifestyle',
                   value: _smoke,
@@ -370,6 +397,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.local_bar_rounded,
                   iconColor: const Color(0xFFEC4899),
                   iconBg: const Color(0xFFFCE7F3),
+                  iconAsset: 'assets/images/alcohol_icon.png',
                   label: 'Alcohol Intake',
                   unit: 'lifestyle',
                   value: _alco,
@@ -385,6 +413,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   icon: Icons.fitness_center_rounded,
                   iconColor: const Color(0xFF059669),
                   iconBg: const Color(0xFFD1FAE5),
+                  iconAsset: 'assets/images/physical_activity_icon.png',
                   label: 'Physical Activity / Exercise',
                   unit: 'active daily',
                   value: _active,
@@ -572,7 +601,19 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   color: iconBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.height_rounded, color: iconColor, size: 22),
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: Image.asset(
+                    'assets/images/height_icon.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      // Falls back to the Material icon if the flat icon
+                      // file hasn't been added/renamed yet.
+                      return const Icon(Icons.height_rounded, color: iconColor, size: 22);
+                    },
+                  ),
+                ),
               ),
               const SizedBox(width: 14),
               const Expanded(
@@ -707,6 +748,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     required String hint,
     required double min,
     required double max,
+    String? iconAsset,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -731,7 +773,22 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
               color: iconBg,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: iconAsset == null
+                  ? Icon(icon, color: iconColor, size: 22)
+                  : Image.asset(
+                      iconAsset,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Falls back to the Material icon if the flat icon
+                        // file hasn't been added/renamed yet, so the form
+                        // never breaks over a missing asset.
+                        return Icon(icon, color: iconColor, size: 22);
+                      },
+                    ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -804,6 +861,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     required T value,
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
+    String? iconAsset,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -828,7 +886,22 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
               color: iconBg,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: iconAsset == null
+                  ? Icon(icon, color: iconColor, size: 22)
+                  : Image.asset(
+                      iconAsset,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Falls back to the Material icon if the flat icon
+                        // file hasn't been added/renamed yet, so the form
+                        // never breaks over a missing asset.
+                        return Icon(icon, color: iconColor, size: 22);
+                      },
+                    ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

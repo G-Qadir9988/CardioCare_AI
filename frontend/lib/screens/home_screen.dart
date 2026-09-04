@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:lottie/lottie.dart';
+import 'package:syncfusion_flutter_gauges/gauges.dart';
 
 import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
@@ -32,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _avgHeartRate = 72;
   int _avgGlucose = 1;
   double _avgRiskProb = 0.42;
+  double? _riskDeltaVsLastCheck; // percentage-point change vs the previous prediction, null if no prior reading exists
   String _riskTier = "MODERATE";
   String _riskMessage = "Moderate probability detected. Maintain diet & activity.";
 
@@ -143,6 +145,20 @@ class _HomeScreenState extends State<HomeScreen> {
           final latestRec = records.first;
           final latestInputs = (latestRec['inputs'] ?? latestRec['input'] ?? {}) as Map<String, dynamic>;
 
+          // "Since last check" delta: compares the single most recent
+          // prediction against the one right before it (not the 7-day
+          // average used for the gauge) -- this answers "did my last
+          // reading get better or worse", which is a different, equally
+          // useful question from "what's my recent average".
+          double? deltaVsLastCheck;
+          if (records.length >= 2) {
+            final latestProb = (records[0]['cvd_probability'] as num?)?.toDouble();
+            final previousProb = (records[1]['cvd_probability'] as num?)?.toDouble();
+            if (latestProb != null && previousProb != null) {
+              deltaVsLastCheck = (latestProb - previousProb) * 100;
+            }
+          }
+
           if (!mounted) return;
           setState(() {
             _avgApHi = calculatedApHi;
@@ -153,6 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _riskMessage = message;
             _avgHeartRate = 72 + (_avgRiskProb * 14).round();
             _latestInputs = latestInputs;
+            _riskDeltaVsLastCheck = deltaVsLastCheck;
             _isLoading = false;
           });
           return;
@@ -387,12 +404,23 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                           ),
-                          Container(
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
                             width: 52,
                             height: 52,
                             decoration: BoxDecoration(
                               color: const Color(0xFF0891B2).withValues(alpha: 0.3),
                               shape: BoxShape.circle,
+                              // Faint risk-colored glow -- a second, subtle
+                              // signal alongside the risk card below, not
+                              // loud enough to fight with the teal icon.
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _riskColor.withValues(alpha: 0.5),
+                                  blurRadius: 14,
+                                  spreadRadius: 1,
+                                ),
+                              ],
                             ),
                             child: ClipOval(
                               child: Lottie.asset(
@@ -465,49 +493,132 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 18),
 
                 // 3. DYNAMIC CARDIO RISK ASSESSMENT CARD
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeInOut,
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    // Subtle tint that shifts with the risk level (a soft
+                    // wash, not a bold fill) -- doesn't touch the gauge's
+                    // own green/amber/red zone colors at all, just gives
+                    // the card itself a faint mood matching the result.
+                    color: Color.alphaBlend(_riskColor.withValues(alpha: 0.05), Colors.white),
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.grey.shade200),
+                    border: Border.all(color: _riskColor.withValues(alpha: 0.18)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        color: _riskColor.withValues(alpha: 0.06),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: _riskColor,
-                                    shape: BoxShape.circle,
-                                  ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _riskColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            "Cardio Risk Assessment",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                      // Speedometer-style Risk Gauge with colored zones + needle
+                      SizedBox(
+                        width: double.infinity,
+                        height: 190,
+                        child: SfRadialGauge(
+                          axes: [
+                            RadialAxis(
+                              minimum: 0,
+                              maximum: 100,
+                              startAngle: 180,
+                              endAngle: 0,
+                              showLabels: false,
+                              showTicks: false,
+                              radiusFactor: 0.85,
+                              canScaleToFit: true,
+                              axisLineStyle: const AxisLineStyle(thickness: 0),
+                              ranges: [
+                                GaugeRange(
+                                  startValue: 0,
+                                  endValue: 33,
+                                  startWidth: 20,
+                                  endWidth: 20,
+                                  color: const Color(0xFF10B981),
                                 ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  "Cardio Risk Assessment",
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF64748B),
+                                GaugeRange(
+                                  startValue: 33,
+                                  endValue: 66,
+                                  startWidth: 20,
+                                  endWidth: 20,
+                                  color: const Color(0xFFF59E0B),
+                                ),
+                                GaugeRange(
+                                  startValue: 66,
+                                  endValue: 100,
+                                  startWidth: 20,
+                                  endWidth: 20,
+                                  color: const Color(0xFFEF4444),
+                                ),
+                              ],
+                              pointers: [
+                                NeedlePointer(
+                                  value: (_avgRiskProb * 100).clamp(0.0, 100.0),
+                                  needleColor: primaryNavy,
+                                  needleStartWidth: 1.5,
+                                  needleEndWidth: 5,
+                                  needleLength: 0.5,
+                                  knobStyle: const KnobStyle(
+                                    knobRadius: 0.08,
+                                    color: primaryNavy,
+                                  ),
+                                  enableAnimation: true,
+                                  animationType: AnimationType.ease,
+                                  animationDuration: 900,
+                                ),
+                              ],
+                              annotations: [
+                                GaugeAnnotation(
+                                  positionFactor: 0.3,
+                                  angle: 90,
+                                  widget: Text(
+                                    "${(_avgRiskProb * 100).toInt()}%",
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900,
+                                      color: _riskColor,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 6),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
                             Text(
                               _riskTier,
                               style: TextStyle(
@@ -517,58 +628,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                 letterSpacing: 0.4,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _riskMessage,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: Colors.blueGrey.shade600,
-                                height: 1.35,
-                              ),
-                            ),
+                            if (_riskDeltaVsLastCheck != null)
+                              _buildDeltaChip(_riskDeltaVsLastCheck!),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      // Circular Risk Gauge
-                      SizedBox(
-                        width: 82,
-                        height: 82,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 82,
-                              height: 82,
-                              child: CircularProgressIndicator(
-                                value: _avgRiskProb.clamp(0.0, 1.0),
-                                strokeWidth: 8,
-                                backgroundColor: Colors.grey.shade100,
-                                valueColor: AlwaysStoppedAnimation<Color>(_riskColor),
-                              ),
-                            ),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  "${(_avgRiskProb * 100).toInt()}%",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: primaryNavy,
-                                  ),
-                                ),
-                                Text(
-                                  "Risk",
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.grey.shade500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                      const SizedBox(height: 6),
+                      Text(
+                        _riskMessage,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Colors.blueGrey.shade600,
+                          height: 1.35,
                         ),
                       ),
                     ],
@@ -680,6 +752,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // 5. BOTTOM NAVIGATION BAR
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
+    );
+  }
+
+  /// Small pill showing how much the risk probability moved since the
+  /// prediction before it. Red + up-arrow = got worse, green + down-arrow
+  /// = improved. `deltaPoints` is already in percentage points (e.g. 8.0
+  /// means "+8 percentage points"), positive = risk increased.
+  Widget _buildDeltaChip(double deltaPoints) {
+    final bool isWorse = deltaPoints > 0.5;
+    final bool isBetter = deltaPoints < -0.5;
+    final Color chipColor = isWorse
+        ? const Color(0xFFEF4444)
+        : isBetter
+            ? const Color(0xFF10B981)
+            : Colors.grey.shade500;
+    final IconData chipIcon = isWorse
+        ? Icons.arrow_upward_rounded
+        : isBetter
+            ? Icons.arrow_downward_rounded
+            : Icons.remove_rounded;
+    final String label = deltaPoints.abs() < 0.5
+        ? "No change"
+        : "${isWorse ? '+' : '-'}${deltaPoints.abs().toStringAsFixed(0)}% since last";
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: chipColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(chipIcon, size: 11, color: chipColor),
+          const SizedBox(width: 2),
+          Text(
+            label,
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: chipColor),
+          ),
+        ],
+      ),
     );
   }
 

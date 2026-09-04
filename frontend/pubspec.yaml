@@ -27,6 +27,7 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   pdf: ^3.10.7
   printing: ^5.12.0
+  syncfusion_flutter_gauges: ^32.1.22
   
 
 
@@ -72,4 +73,18 @@ flutter:
     - assets/images/ai_chat_assistant_icon.png
     - assets/images/emergency_guide_icon.png
     - assets/images/alerts_notifications_icon.png
+    - assets/images/add_health_data_title_icon.png
+    - assets/images/age_icon.png
+    - assets/images/gender_icon.png
+    - assets/images/height_icon.png
+    - assets/images/weight_icon.png
+    - assets/images/systolic_bp_icon.png
+    - assets/images/diastolic_bp_icon.png
+    - assets/images/cholesterol_icon.png
+    - assets/images/glucose_icon.png
+    - assets/images/smoking_icon.png
+    - assets/images/alcohol_icon.png
+    - assets/images/physical_activity_icon.png
+    - assets/images/nearby_hospitals_icon.png
+    - assets/images/health_education_icon.png
     - assets/animations/
