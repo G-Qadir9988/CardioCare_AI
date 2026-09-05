@@ -170,6 +170,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       if (ageYears != null)
         {
           'icon': Icons.cake_rounded,
+          'iconAsset': 'assets/images/age_icon.png',
           'color': const Color(0xFFEF4444),
           'bg': const Color(0xFFFEE2E2),
           'label': 'Age',
@@ -177,6 +178,7 @@ class AiPredictionResultScreen extends StatelessWidget {
         },
       {
         'icon': Icons.wc_rounded,
+        'iconAsset': 'assets/images/gender_icon.png',
         'color': const Color(0xFF8B5CF6),
         'bg': const Color(0xFFEDE9FE),
         'label': 'Gender',
@@ -185,6 +187,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       if (heightCm != null)
         {
           'icon': Icons.height_rounded,
+          'iconAsset': 'assets/images/height_icon.png',
           'color': const Color(0xFF0EA5E9),
           'bg': const Color(0xFFE0F2FE),
           'label': 'Height',
@@ -193,6 +196,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       if (weightKg != null)
         {
           'icon': Icons.monitor_weight_outlined,
+          'iconAsset': 'assets/images/weight_icon.png',
           'color': const Color(0xFF6366F1),
           'bg': const Color(0xFFEEF2FF),
           'label': 'Weight',
@@ -201,6 +205,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       if (apHi != null && apLo != null)
         {
           'icon': Icons.water_drop_rounded,
+          'iconAsset': 'assets/images/blood_pressure_icon.png',
           'color': const Color(0xFF10B981),
           'bg': const Color(0xFFD1FAE5),
           'label': 'Blood Pressure',
@@ -208,6 +213,7 @@ class AiPredictionResultScreen extends StatelessWidget {
         },
       {
         'icon': Icons.bubble_chart_rounded,
+        'iconAsset': 'assets/images/cholesterol_icon.png',
         'color': const Color(0xFFF59E0B),
         'bg': const Color(0xFFFEF3C7),
         'label': 'Cholesterol',
@@ -215,6 +221,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       },
       {
         'icon': Icons.bloodtype_rounded,
+        'iconAsset': 'assets/images/glucose_icon.png',
         'color': const Color(0xFFF97316),
         'bg': const Color(0xFFFFEDD5),
         'label': 'Glucose',
@@ -222,6 +229,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       },
       {
         'icon': Icons.smoking_rooms_rounded,
+        'iconAsset': 'assets/images/smoking_icon.png',
         'color': const Color(0xFF64748B),
         'bg': const Color(0xFFF1F5F9),
         'label': 'Smoking',
@@ -229,6 +237,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       },
       {
         'icon': Icons.local_bar_rounded,
+        'iconAsset': 'assets/images/alcohol_icon.png',
         'color': const Color(0xFFEC4899),
         'bg': const Color(0xFFFCE7F3),
         'label': 'Alcohol',
@@ -236,6 +245,7 @@ class AiPredictionResultScreen extends StatelessWidget {
       },
       {
         'icon': Icons.fitness_center_rounded,
+        'iconAsset': 'assets/images/physical_activity_icon.png',
         'color': const Color(0xFF059669),
         'bg': const Color(0xFFD1FAE5),
         'label': 'Activity',
@@ -285,7 +295,21 @@ class AiPredictionResultScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(tile['icon'] as IconData, color: tileColor, size: 18),
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: Image.asset(
+              tile['iconAsset'] as String? ?? '',
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                // Falls back to the Material icon if the flat icon file
+                // hasn't been added/renamed yet, so this card (and the
+                // History screen's record detail, which reuses this same
+                // screen) never breaks over a missing asset.
+                return Icon(tile['icon'] as IconData, color: tileColor, size: 18);
+              },
+            ),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(

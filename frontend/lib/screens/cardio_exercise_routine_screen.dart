@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lottie/lottie.dart';
+import 'workout_timer_screen.dart';
 
 class CardioExerciseRoutineScreen extends StatelessWidget {
   const CardioExerciseRoutineScreen({super.key});
@@ -411,8 +412,47 @@ class CardioExerciseRoutineScreen extends StatelessWidget {
             height: 32,
             child: ElevatedButton(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Workout session started! Stay hydrated.")),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const WorkoutTimerScreen(
+                      workoutTitle: "Today's Routine",
+                      steps: [
+                        WorkoutStep(
+                          title: 'Warm Up',
+                          subtitle: 'Easy walking + gentle stretch',
+                          minutes: 5,
+                          color: Color(0xFF10B981),
+                          icon: Icons.self_improvement_rounded,
+                          iconAsset: 'assets/images/warm_up_icon.png',
+                        ),
+                        WorkoutStep(
+                          title: 'Brisk Walk',
+                          subtitle: 'Moderate target pace',
+                          minutes: 20,
+                          color: Color(0xFF0284C7),
+                          icon: Icons.directions_walk_rounded,
+                          iconAsset: 'assets/images/brisk_walk_icon.png',
+                        ),
+                        WorkoutStep(
+                          title: 'Active Cardio',
+                          subtitle: 'Cycling / Jogging',
+                          minutes: 10,
+                          color: Color(0xFFF59E0B),
+                          icon: Icons.directions_run_rounded,
+                          iconAsset: 'assets/images/active_cardio_icon.png',
+                        ),
+                        WorkoutStep(
+                          title: 'Cool Down',
+                          subtitle: 'Slow recovery walk',
+                          minutes: 5,
+                          color: Color(0xFF6366F1),
+                          icon: Icons.spa_rounded,
+                          iconAsset: 'assets/images/cool_down_icon.png',
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               },
               style: ElevatedButton.styleFrom(

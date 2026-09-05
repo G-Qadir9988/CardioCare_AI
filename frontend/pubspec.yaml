@@ -87,4 +87,8 @@ flutter:
     - assets/images/physical_activity_icon.png
     - assets/images/nearby_hospitals_icon.png
     - assets/images/health_education_icon.png
+    - assets/images/warm_up_icon.png
+    - assets/images/brisk_walk_icon.png
+    - assets/images/active_cardio_icon.png
+    - assets/images/cool_down_icon.png
     - assets/animations/

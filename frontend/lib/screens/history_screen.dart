@@ -225,8 +225,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           width: 30,
                           height: 30,
                           padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE6FFFA),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE6FFFA),
                             shape: BoxShape.circle,
                           ),
                           child: Image.asset(
