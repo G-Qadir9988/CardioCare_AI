@@ -39,7 +39,30 @@ class AiPredictionResultScreen extends StatelessWidget {
       case "HIGH":
         return const Color(0xFFEF4444); // Crimson Red
       default:
-        return const Color(0xFF0D9488); // Teal / Amber
+        return const Color(0xFFF59E0B); // Amber (Moderate)
+    }
+  }
+
+  // Flat shield icon matching the risk tier's traffic-light color.
+  String get _riskShieldAsset {
+    switch (riskTier.toUpperCase()) {
+      case "LOW":
+        return 'assets/images/risk_shield_low_icon.png';
+      case "HIGH":
+        return 'assets/images/risk_shield_high_icon.png';
+      default:
+        return 'assets/images/risk_shield_moderate_icon.png';
+    }
+  }
+
+  IconData get _riskFallbackIcon {
+    switch (riskTier.toUpperCase()) {
+      case "LOW":
+        return Icons.shield_rounded;
+      case "HIGH":
+        return Icons.warning_amber_rounded;
+      default:
+        return Icons.shield_moon_rounded;
     }
   }
 
@@ -432,14 +455,33 @@ class AiPredictionResultScreen extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  const Text(
-                    'AI Prediction Result',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: primaryNavy,
-                      letterSpacing: -0.3,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: Image.asset(
+                          'assets/images/ai_prediction_result_icon.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            // Falls back to a Material icon if the flat icon
+                            // file hasn't been added/renamed yet.
+                            return const Icon(Icons.insights_rounded, color: primaryNavy, size: 18);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'AI Prediction Result',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: primaryNavy,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ],
                   ),
                   Container(
                     padding: const EdgeInsets.all(8),
@@ -466,14 +508,23 @@ class AiPredictionResultScreen extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            riskColor.withValues(alpha: 0.14),
+                            riskColor.withValues(alpha: 0.03),
+                            Colors.white,
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
+                        ),
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: riskColor.withValues(alpha: 0.18)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
+                            color: riskColor.withValues(alpha: 0.12),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
                           ),
                         ],
                       ),
@@ -515,12 +566,21 @@ Column(
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(color: riskColor.withValues(alpha: 0.25)),
                                 ),
-                                child: Icon(
-                                  riskTier.toUpperCase() == "HIGH"
-                                      ? Icons.warning_amber_rounded
-                                      : Icons.shield_outlined,
-                                  color: riskColor,
-                                  size: 30,
+                                padding: const EdgeInsets.all(12),
+                                child: Image.asset(
+                                  _riskShieldAsset,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    // Falls back to a Material icon if the
+                                    // flat icon file hasn't been added/renamed
+                                    // yet, so the badge never breaks over a
+                                    // missing asset.
+                                    return Icon(
+                                      _riskFallbackIcon,
+                                      color: riskColor,
+                                      size: 30,
+                                    );
+                                  },
                                 ),
                               ),
                             ],

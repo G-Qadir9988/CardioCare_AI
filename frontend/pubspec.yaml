@@ -96,4 +96,12 @@ flutter:
     - assets/images/emergency_guide_icon.png
     - assets/images/heart_healthy_nutrition_icon.png
     - assets/images/cardio_exercise_routine_icon.png
+    - assets/images/diet_plan_icon.png
+    - assets/images/exercise_plan_icon.png
+    - assets/images/lifestyle_tips_icon.png
+    - assets/images/risk_shield_low_icon.png
+    - assets/images/risk_shield_moderate_icon.png
+    - assets/images/risk_shield_high_icon.png
+    - assets/images/ai_prediction_result_icon.png
+    - assets/images/recommendations_icon.png
     - assets/animations/

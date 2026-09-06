@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import 'services/recommendation_service.dart';
 
 /// Personalized Recommendations screen.
@@ -145,13 +144,32 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                       color: Color(0xFF0F172A),
                     ),
                   ),
-                  const Text(
-                    'Recommendations',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: Image.asset(
+                          'assets/images/recommendations_icon.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            // Falls back to a Material icon if the flat icon
+                            // file hasn't been added/renamed yet.
+                            return const Icon(Icons.recommend_rounded, color: Color(0xFF0F172A), size: 20);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Recommendations',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(width: 40),
                 ],
@@ -220,10 +238,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
             _buildRecommendationCard(
               title: 'Diet Plan',
+              badgeLabel: 'NUTRITION',
               bgColor: const Color(0xFFE8F8F5),
+              accentColor: Colors.green.shade700,
               bulletColor: Colors.redAccent,
               items: diet,
-              lottieAssetPath: 'assets/animations/diet.json',
+              iconAsset: 'assets/images/diet_plan_icon.png',
               fallbackIcon: Icons.restaurant_rounded,
               fallbackIconColor: Colors.green.shade700,
             ),
@@ -231,10 +251,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
             _buildRecommendationCard(
               title: 'Exercise Plan',
+              badgeLabel: 'ACTIVITY',
               bgColor: const Color(0xFFEBF3FE),
+              accentColor: const Color(0xFF0082FB),
               bulletColor: const Color(0xFF0082FB),
               items: exercise,
-              lottieAssetPath: 'assets/animations/exercise.json',
+              iconAsset: 'assets/images/exercise_plan_icon.png',
               fallbackIcon: Icons.directions_run_rounded,
               fallbackIconColor: const Color(0xFF0082FB),
             ),
@@ -242,10 +264,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
             _buildRecommendationCard(
               title: 'Lifestyle Tips',
+              badgeLabel: 'DAILY HABITS',
               bgColor: const Color(0xFFFFF6ED),
+              accentColor: Colors.orange.shade700,
               bulletColor: Colors.orange.shade800,
               items: lifestyle,
-              lottieAssetPath: 'assets/animations/lifestyle.json',
+              iconAsset: 'assets/images/lifestyle_tips_icon.png',
               fallbackIcon: Icons.self_improvement_rounded,
               fallbackIconColor: Colors.orange.shade700,
             ),
@@ -352,10 +376,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
   Widget _buildRecommendationCard({
     required String title,
+    required String badgeLabel,
     required Color bgColor,
+    required Color accentColor,
     required Color bulletColor,
     required List<String> items,
-    required String lottieAssetPath,
+    required String iconAsset,
     required IconData fallbackIcon,
     required Color fallbackIconColor,
   }) {
@@ -367,77 +393,133 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: accentColor.withValues(alpha: 0.12)),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...items.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 6, right: 8),
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: bulletColor,
-                            shape: BoxShape.circle,
-                          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        badgeLabel,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                          color: accentColor,
                         ),
-                        Expanded(
-                          child: Text(
-                            item,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF334155),
-                              height: 1.3,
-                            ),
-                          ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Big flaticon on a soft glowing backdrop.
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accentColor.withValues(alpha: 0.12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.18),
+                      blurRadius: 20,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Image.asset(
+                  iconAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    // Falls back to a large Material icon if the flat icon
+                    // file hasn't been added/renamed yet.
+                    return Icon(fallbackIcon, size: 46, color: fallbackIconColor);
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...List.generate(items.length, (index) {
+            final item = items[index];
+            final isLast = index == items.length - 1;
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    margin: const EdgeInsets.only(top: 1),
+                    decoration: BoxDecoration(
+                      color: bulletColor,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: bulletColor.withValues(alpha: 0.35),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 110,
-              child: Lottie.asset(
-                lottieAssetPath,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Center(
-                    child: Icon(
-                      fallbackIcon,
-                      size: 70,
-                      color: fallbackIconColor,
+                    child: Center(
+                      child: Text(
+                        '${index + 1}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF334155),
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );

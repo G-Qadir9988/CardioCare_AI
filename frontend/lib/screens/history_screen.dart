@@ -94,9 +94,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case 'high':
         return const Color(0xFFEF4444); // Red
       case 'moderate':
-        return const Color(0xFF0D9488); // Teal
+        return const Color(0xFFF59E0B); // Amber
       default:
         return const Color(0xFFF59E0B); // Amber
+    }
+  }
+
+  // Flat shield icon matching the risk tier's traffic-light color.
+  String _getRiskIconAsset(String? tier) {
+    switch (tier?.toLowerCase()) {
+      case 'low':
+        return 'assets/images/risk_shield_low_icon.png';
+      case 'high':
+        return 'assets/images/risk_shield_high_icon.png';
+      default:
+        return 'assets/images/risk_shield_moderate_icon.png';
+    }
+  }
+
+  IconData _getRiskFallbackIcon(String? tier) {
+    switch (tier?.toLowerCase()) {
+      case 'low':
+        return Icons.shield_rounded;
+      case 'high':
+        return Icons.warning_amber_rounded;
+      default:
+        return Icons.shield_moon_rounded;
     }
   }
 
@@ -225,8 +248,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           width: 30,
                           height: 30,
                           padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE6FFFA),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6FFFA),
                             shape: BoxShape.circle,
                           ),
                           child: Image.asset(
@@ -674,10 +697,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 color: statusColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                Icons.favorite_rounded,
-                color: statusColor,
-                size: 22,
+              padding: const EdgeInsets.all(9),
+              child: Image.asset(
+                _getRiskIconAsset(riskBand),
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  // Falls back to a Material icon if the flat icon file
+                  // hasn't been added/renamed yet.
+                  return Icon(
+                    _getRiskFallbackIcon(riskBand),
+                    color: statusColor,
+                    size: 22,
+                  );
+                },
               ),
             ),
             const SizedBox(width: 14),
