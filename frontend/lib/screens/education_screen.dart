@@ -7,6 +7,31 @@ import 'widgets/app_bottom_nav.dart';
 class EducationScreen extends StatelessWidget {
   const EducationScreen({super.key});
 
+  // A small curated set of cardiovascular facts (AHA/WHO/Mayo Clinic style
+  // guidance, paraphrased). Rotates deterministically by day-of-year, so
+  // it's genuinely different tomorrow with zero backend/network dependency.
+  static const List<String> _clinicalFacts = [
+    "30 minutes of brisk daily walking reduces the risk of cardiovascular events by up to 35%. Pair it with low sodium intake for optimal blood pressure regulation.",
+    "Keeping daily sodium intake under 2,300 mg (about one teaspoon of salt) can meaningfully lower blood pressure in most adults within a few weeks.",
+    "Just 2.5 hours of moderate aerobic activity per week is enough to noticeably lower your long-term risk of heart disease.",
+    "Quitting smoking can cut your risk of coronary heart disease by roughly half within just one year.",
+    "Chronic stress raises cortisol and blood pressure over time; even 10 minutes of daily mindfulness or deep breathing can help protect your heart.",
+    "Getting 7-9 hours of quality sleep each night is linked to lower rates of hypertension and irregular heart rhythms.",
+    "Eating fatty fish like salmon or mackerel twice a week supplies omega-3s that help reduce triglycerides and inflammation.",
+    "Losing just 5-10% of body weight can significantly improve blood pressure, cholesterol, and blood sugar levels.",
+    "A resting heart rate consistently above 100 bpm (tachycardia) or persistent irregular beats should always be checked by a doctor.",
+    "Fiber-rich foods -- oats, beans, and vegetables -- help lower LDL ('bad') cholesterol by binding to it in the digestive tract.",
+    "Limiting alcohol to no more than one drink a day for women and two for men helps protect against high blood pressure and irregular heartbeat.",
+    "Sitting for long, uninterrupted stretches raises cardiovascular risk even in people who exercise regularly -- standing or walking briefly every hour helps offset it.",
+  ];
+
+  String _todaysFact() {
+    final now = DateTime.now();
+    final startOfYear = DateTime(now.year, 1, 1);
+    final dayOfYear = now.difference(startOfYear).inDays;
+    return _clinicalFacts[dayOfYear % _clinicalFacts.length];
+  }
+
   @override
   Widget build(BuildContext context) {
     const Color primaryNavy = Color(0xFF0F2042);
@@ -117,6 +142,7 @@ class EducationScreen extends StatelessWidget {
                 subtitle: "Recognize signs, stroke alerts & 1122 protocol.",
                 badge: "CRITICAL",
                 icon: Icons.emergency_rounded,
+                iconAsset: 'assets/images/emergency_guide_icon.png',
                 gradientColors: const [Color(0xFF0F2042), Color(0xFF1E3E62)],
                 onTap: () {
                   Navigator.push(
@@ -136,6 +162,7 @@ class EducationScreen extends StatelessWidget {
                 subtitle: "Lower blood pressure, reduce cholesterol & DASH diet.",
                 badge: "DIET & FOOD",
                 icon: Icons.restaurant_rounded,
+                iconAsset: 'assets/images/heart_healthy_nutrition_icon.png',
                 gradientColors: const [Color(0xFF0284C7), Color(0xFF0EA5E9)],
                 onTap: () {
                   Navigator.push(
@@ -155,6 +182,7 @@ class EducationScreen extends StatelessWidget {
                 subtitle: "Safe workout schedules, 150m weekly goals & safe zones.",
                 badge: "ACTIVITY",
                 icon: Icons.directions_run_rounded,
+                iconAsset: 'assets/images/cardio_exercise_routine_icon.png',
                 gradientColors: const [Color(0xFF059669), Color(0xFF10B981)],
                 onTap: () {
                   Navigator.push(
@@ -194,10 +222,22 @@ class EducationScreen extends StatelessWidget {
                         color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.lightbulb_rounded,
-                        color: Color(0xFFD97706),
-                        size: 22,
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: Image.asset(
+                          'assets/images/daily_fact_icon.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            // Falls back to a Material icon if the flat icon
+                            // file hasn't been added/renamed yet.
+                            return const Icon(
+                              Icons.lightbulb_rounded,
+                              color: Color(0xFFD97706),
+                              size: 22,
+                            );
+                          },
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -215,7 +255,7 @@ class EducationScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "30 minutes of brisk daily walking reduces the risk of cardiovascular events by up to 35%. Pair it with low sodium intake for optimal blood pressure regulation.",
+                            _todaysFact(),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Colors.blueGrey.shade700,
@@ -249,6 +289,7 @@ class EducationScreen extends StatelessWidget {
     required IconData icon,
     required List<Color> gradientColors,
     required VoidCallback onTap,
+    String? iconAsset,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -286,7 +327,21 @@ class EducationScreen extends StatelessWidget {
                       width: 1.5,
                     ),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 24),
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: iconAsset == null
+                        ? Icon(icon, color: Colors.white, size: 24)
+                        : Image.asset(
+                            iconAsset,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              // Falls back to the Material icon if the flat
+                              // icon file hasn't been added/renamed yet.
+                              return Icon(icon, color: Colors.white, size: 24);
+                            },
+                          ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
