@@ -43,6 +43,20 @@ class AiPredictionResultScreen extends StatelessWidget {
     }
   }
 
+  // A deeper shade of the risk color, used for text/labels on the tinted
+  // hero card so "LOW/MODERATE/HIGH RISK" stays legible instead of blending
+  // into the background tint of the same hue.
+  Color get _riskTextColor {
+    switch (riskTier.toUpperCase()) {
+      case "LOW":
+        return const Color(0xFF047857); // Deep Emerald
+      case "HIGH":
+        return const Color(0xFFB91C1C); // Deep Red
+      default:
+        return const Color(0xFFB45309); // Deep Amber
+    }
+  }
+
   // Flat shield icon matching the risk tier's traffic-light color.
   String get _riskShieldAsset {
     switch (riskTier.toUpperCase()) {
@@ -512,17 +526,17 @@ class AiPredictionResultScreen extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            riskColor.withValues(alpha: 0.14),
-                            riskColor.withValues(alpha: 0.03),
+                            riskColor.withValues(alpha: 0.07),
+                            riskColor.withValues(alpha: 0.015),
                             Colors.white,
                           ],
-                          stops: const [0.0, 0.45, 1.0],
+                          stops: const [0.0, 0.32, 0.6],
                         ),
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: riskColor.withValues(alpha: 0.18)),
+                        border: Border.all(color: riskColor.withValues(alpha: 0.16)),
                         boxShadow: [
                           BoxShadow(
-                            color: riskColor.withValues(alpha: 0.12),
+                            color: riskColor.withValues(alpha: 0.08),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -552,7 +566,7 @@ Column(
       style: TextStyle(
         fontSize: 22,
         fontWeight: FontWeight.w900,
-        color: riskColor,
+        color: _riskTextColor,
         letterSpacing: 0.2,
       ),
     ),
@@ -625,7 +639,7 @@ Column(
                               'Inference Model: $modelUsed',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.grey.shade400,
+                                color: Colors.grey.shade600,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
