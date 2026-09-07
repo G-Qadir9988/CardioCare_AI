@@ -6,6 +6,7 @@ to work, the backend never touches passwords. This backend only:
   1. Verifies the token Flutter sends us (see dependencies.py)
   2. Creates/reads the user's PROFILE document in Firestore
      (name, age, gender, etc -- things Firebase Auth doesn't store)
+  3. Stores the device's FCM push token (for High-risk alert pushes)
 """
 
 import logging
@@ -25,6 +26,13 @@ class UserProfileIn(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     age: int = Field(..., ge=1, le=120)
     gender: int = Field(..., description="1=female, 2=male (matches dataset convention)")
+
+
+class FcmTokenIn(BaseModel):
+    fcm_token: str = Field(
+        ..., min_length=10,
+        description="Device token from FirebaseMessaging.instance.getToken()"
+    )
 
 
 @router.post("/profile")
@@ -56,3 +64,23 @@ def get_profile(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Profile not found. Create one first via POST /auth/profile.")
 
     return doc.to_dict()
+
+
+@router.post("/fcm-token")
+def save_fcm_token(payload: FcmTokenIn, user: dict = Depends(get_current_user)):
+    """
+    Called by the Flutter app once it has a device FCM token -- after
+    login, and again whenever the token refreshes. The backend reads
+    this "fcm_token" field to push a real device notification when
+    /predict returns High risk (see modules/alerts/push_service.py).
+    """
+    uid = user["uid"]
+    db.collection(COLLECTION_USERS).document(uid).set(
+        {
+            "fcm_token": payload.fcm_token,
+            "fcm_token_updated_at": datetime.now(timezone.utc).isoformat(),
+        },
+        merge=True,
+    )
+    logger.info("FCM token saved for uid=%s", uid)
+    return {"message": "FCM token saved"}
