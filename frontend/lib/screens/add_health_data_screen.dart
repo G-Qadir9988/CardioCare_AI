@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'services/prediction_service.dart';
 import 'ai_prediction_result_screen.dart';
 
@@ -23,6 +25,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
   final TextEditingController _heightFeetController = TextEditingController();
   final TextEditingController _heightInchesController = TextEditingController();
   final TextEditingController _weightController = TextEditingController();
+  final TextEditingController _heartRateController = TextEditingController();
   final TextEditingController _apHiController = TextEditingController();
   final TextEditingController _apLoController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
@@ -46,6 +49,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     _heightFeetController.dispose();
     _heightInchesController.dispose();
     _weightController.dispose();
+    _heartRateController.dispose();
     _apHiController.dispose();
     _apLoController.dispose();
     _notesController.dispose();
@@ -64,6 +68,29 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
       return double.parse((totalInches * 2.54).toStringAsFixed(1));
     }
     return double.tryParse(_heightController.text.trim());
+  }
+
+  /// Heart rate is collected here for the app's own vitals tracking (the
+  /// Home screen's "Heart Rate" average), but it is NOT part of the
+  /// cardiovascular risk dataset/model -- the trained model was never
+  /// given a heart_rate feature, so sending it to /predict would either be
+  /// silently ignored or rejected by the backend schema. Keeping it in a
+  /// separate local log (instead of the `healthData` payload below) means
+  /// the risk score stays accurate to what the model actually uses, while
+  /// this reading still gets tracked and averaged for the dashboard.
+  Future<void> _logHeartRateLocally(int bpm) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('heart_rate_log');
+    final List<dynamic> log = raw != null ? jsonDecode(raw) as List<dynamic> : [];
+
+    log.add({
+      'date': DateTime.now().toIso8601String(),
+      'value': bpm,
+    });
+
+    // Cap the log so it can't grow unbounded over months of use.
+    final trimmed = log.length > 60 ? log.sublist(log.length - 60) : log;
+    await prefs.setString('heart_rate_log', jsonEncode(trimmed));
   }
 
   Future<void> _saveData() async {
@@ -102,6 +129,13 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
       };
 
       setState(() => _isLoading = true);
+
+      // Logged separately from `healthData` on purpose -- see
+      // _logHeartRateLocally's doc comment above.
+      final heartRateBpm = int.tryParse(_heartRateController.text.trim());
+      if (heartRateBpm != null) {
+        await _logHeartRateLocally(heartRateBpm);
+      }
 
       try {
         final result = await _predictionService.predictRisk(healthData);
@@ -312,6 +346,23 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   hint: '70',
                   min: 20,
                   max: 300,
+                ),
+
+                // Heart Rate Card (40 to 200 bpm). Tracked for the app's
+                // vitals dashboard (Home screen average) -- not sent to the
+                // risk model, since the trained dataset has no heart_rate
+                // feature.
+                _buildNumericCard(
+                  icon: Icons.favorite_rounded,
+                  iconColor: const Color(0xFF22D3EE),
+                  iconBg: const Color(0xFFE0F7FA),
+                  iconAsset: 'assets/images/heart_rate_icon.png',
+                  label: 'Heart Rate',
+                  unit: 'bpm',
+                  controller: _heartRateController,
+                  hint: '72',
+                  min: 40,
+                  max: 200,
                 ),
 
                 // Systolic BP Card (ap_hi: 60 to 250 mmHg)

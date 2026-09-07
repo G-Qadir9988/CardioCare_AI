@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:lottie/lottie.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
@@ -45,6 +46,40 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _fetchAndComputeDashboardData();
     _fetchUnreadAlertCount();
+    _loadHeartRateAverage();
+  }
+
+  /// Computes a real 7-day average heart rate from readings the user has
+  /// actually entered on the Add Health Data screen (see
+  /// _logHeartRateLocally there). Heart rate isn't part of the CVD risk
+  /// dataset/model, so this average is sourced locally rather than from
+  /// the backend prediction history -- it's for the vitals dashboard only,
+  /// separate from the risk score.
+  Future<void> _loadHeartRateAverage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('heart_rate_log');
+    if (raw == null) return; // Keep the sensible default until first entry.
+
+    try {
+      final List<dynamic> log = jsonDecode(raw) as List<dynamic>;
+      if (log.isEmpty) return;
+
+      final now = DateTime.now();
+      final last7Days = log.where((entry) {
+        final d = DateTime.tryParse(entry['date']?.toString() ?? '');
+        if (d == null) return false;
+        return now.difference(d).inDays <= 7;
+      }).toList();
+
+      final pool = last7Days.isNotEmpty ? last7Days : log.reversed.take(7).toList();
+      final sum = pool.fold<int>(0, (total, entry) => total + ((entry['value'] as num?)?.toInt() ?? 0));
+      final average = (sum / pool.length).round();
+
+      if (!mounted) return;
+      setState(() => _avgHeartRate = average);
+    } catch (_) {
+      // Malformed/legacy log data -- keep the default rather than crash.
+    }
   }
 
   /// Powers the red badge on the notification bell -- real count of
@@ -167,7 +202,9 @@ class _HomeScreenState extends State<HomeScreen> {
             _avgRiskProb = calculatedRiskProb;
             _riskTier = tier;
             _riskMessage = message;
-            _avgHeartRate = 72 + (_avgRiskProb * 14).round();
+            // _avgHeartRate is set separately by _loadHeartRateAverage(),
+            // from the user's own logged readings -- not derived from the
+            // risk score, since the model has no heart_rate feature.
             _latestInputs = latestInputs;
             _riskDeltaVsLastCheck = deltaVsLastCheck;
             _isLoading = false;
@@ -463,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               iconColor: const Color(0xFF22D3EE),
                               label: "Heart Rate",
                               value: "$_avgHeartRate",
-                              unit: "BPM",
+                              unit: "BPM (7D avg)",
                             ),
                             Container(width: 1, height: 38, color: Colors.white24),
                             _buildHeroMetric(
