@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -14,7 +13,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  bool _isProcessing = false;
 
   void _showSnackbar(String msg, {bool isError = false}) {
     if (!mounted) return;
@@ -234,88 +232,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // Sanitize Firestore Timestamp objects for JSON encoding
-  dynamic _sanitizeData(dynamic data) {
-    if (data is Timestamp) {
-      return data.toDate().toIso8601String();
-    } else if (data is Map) {
-      return data.map((key, value) => MapEntry(key.toString(), _sanitizeData(value)));
-    } else if (data is List) {
-      return data.map((item) => _sanitizeData(item)).toList();
-    }
-    return data;
-  }
-
-  // 2. Download / Export Data
-  Future<void> _downloadUserData() async {
-    final User? user = _auth.currentUser;
-    if (user == null) {
-      _showSnackbar('User not authenticated.', isError: true);
-      return;
-    }
-
-    setState(() => _isProcessing = true);
-
-    try {
-      final DocumentSnapshot userDoc = await _firestore.collection('users').doc(user.uid).get();
-      final QuerySnapshot historySnapshot = await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .collection('predictions')
-          .get();
-
-      final List<dynamic> predictions = historySnapshot.docs
-          .map((d) => _sanitizeData(d.data()))
-          .toList();
-
-      final Map<String, dynamic> rawProfile = (userDoc.data() as Map<String, dynamic>?) ?? {};
-      final Map<String, dynamic> sanitizedProfile = _sanitizeData(rawProfile);
-
-      final Map<String, dynamic> exportPayload = {
-        'exportDate': DateTime.now().toIso8601String(),
-        'userId': user.uid,
-        'email': user.email,
-        'profileData': sanitizedProfile,
-        'healthPredictions': predictions,
-      };
-
-      final String prettyJson = const JsonEncoder.withIndent('  ').convert(exportPayload);
-      _showDownloadSuccessDialog(prettyJson);
-    } catch (e) {
-      _showSnackbar('Failed to export data: $e', isError: true);
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
-
-  void _showDownloadSuccessDialog(String jsonString) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981)),
-              SizedBox(width: 8),
-              Text('Data Ready', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          content: const Text(
-            'Your complete health records and personal information have been compiled successfully into a secure JSON archive.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close', style: TextStyle(color: Color(0xFF00A3B5), fontWeight: FontWeight.bold)),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   // 3. Delete Account Dialog & Action
   void _confirmAccountDeletion() {
     final TextEditingController passwordConfirmController = TextEditingController();
@@ -486,6 +402,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 4),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: primaryTeal.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(
+                      'assets/images/settings_icon.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.settings_outlined, color: primaryTeal, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -590,6 +522,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.person_outline_rounded,
                               iconColor: const Color(0xFF0284C7),
                               iconBg: const Color(0xFFE0F2FE),
+                              iconAsset: 'assets/images/edit_profile_icon.png',
                               title: 'Edit Profile',
                               subtitle: 'Update your personal information',
                               onTap: () {
@@ -606,6 +539,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.lock_outline_rounded,
                               iconColor: const Color(0xFF9333EA),
                               iconBg: const Color(0xFFF3E8FF),
+                              iconAsset: 'assets/images/change_password_icon.png',
                               title: 'Change Password',
                               subtitle: 'Update your password regularly',
                               onTap: _openChangePasswordSheet,
@@ -617,6 +551,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.shield_outlined,
                               iconColor: const Color(0xFF10B981),
                               iconBg: const Color(0xFFD1FAE5),
+                              iconAsset: 'assets/images/privacy_settings_icon.png',
                               title: 'Privacy Settings',
                               subtitle: 'Control who can see your information',
                               onTap: () {
@@ -633,6 +568,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.description_outlined,
                               iconColor: const Color(0xFF2563EB),
                               iconBg: const Color(0xFFDBEAFE),
+                              iconAsset: 'assets/images/data_privacy_icon.png',
                               title: 'Data & Privacy',
                               subtitle: 'Manage how your data is used',
                               onTap: () {
@@ -644,22 +580,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _buildDivider(),
 
-                            // 5. Download My Data
-                            _buildSettingsTile(
-                              icon: Icons.download_rounded,
-                              iconColor: const Color(0xFF059669),
-                              iconBg: const Color(0xFFD1FAE5),
-                              title: 'Download My Data',
-                              subtitle: 'Download a copy of your data',
-                              onTap: _isProcessing ? null : _downloadUserData,
-                            ),
-                            _buildDivider(),
-
-                            // 6. Delete Account
+                            // 5. Delete Account
                             _buildSettingsTile(
                               icon: Icons.delete_outline_rounded,
                               iconColor: const Color(0xFFEF4444),
                               iconBg: const Color(0xFFFEE2E2),
+                              iconAsset: 'assets/images/delete_account_icon.png',
                               title: 'Delete Account',
                               subtitle: 'Permanently delete your account',
                               onTap: _confirmAccountDeletion,
@@ -732,6 +658,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required String subtitle,
     required VoidCallback? onTap,
     bool isDestructive = false,
+    String? iconAsset,
   }) {
     return InkWell(
       onTap: onTap,
@@ -741,12 +668,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Row(
           children: [
             Container(
+              width: 40,
+              height: 40,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: iconBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: iconAsset == null
+                  ? Icon(icon, color: iconColor, size: 20)
+                  : Image.asset(
+                      iconAsset,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(icon, color: iconColor, size: 20),
+                    ),
             ),
             const SizedBox(width: 14),
             Expanded(

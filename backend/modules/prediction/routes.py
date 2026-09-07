@@ -1,20 +1,19 @@
 """
 Prediction Module - Routes
 POST /predict : Runs the ML model on a patient record, saves the result
-to Firestore under that user, and returns the risk assessment.
-
-This is Module 6.4 (Health Risk Prediction) from the Scope Document.
+to Firestore strictly scoped under the authenticated user's UID, and returns the risk assessment.
 """
 
 import logging
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from firebase_config import db
 from config import COLLECTION_PREDICTIONS, COLLECTION_ALERTS
 from modules.auth.dependencies import get_current_user
 from modules.prediction.schemas import PatientRecord, PredictionResult
 from modules.prediction.model_loader import predictor, InputValidationError
+from modules.alerts.push_service import send_high_risk_push
 
 logger = logging.getLogger("CardioCare_AI")
 router = APIRouter(prefix="/predict", tags=["Prediction"])
@@ -22,44 +21,73 @@ router = APIRouter(prefix="/predict", tags=["Prediction"])
 
 @router.post("", response_model=PredictionResult)
 def predict_risk(record: PatientRecord, user: dict = Depends(get_current_user)):
-    uid = user["uid"]
+    """
+    Evaluates health parameters, generates CVD risk score, logs results to
+    Firestore under user's UID, and triggers automatic alerts for high-risk cases.
+    """
+    uid = user.get("uid")
+    if not uid:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authenticated user UID not found."
+        )
 
+    # 1. Run inference using the trained ML model
     try:
-        # Run inference using the trained machine learning predictor
-        result = predictor.predict(record.model_dump())
+        input_data = record.model_dump()
+        result = predictor.predict(input_data)
     except InputValidationError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        logger.warning("Input validation error for uid=%s: %s", uid, e)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, 
+            detail=str(e)
+        )
     except Exception as e:
-        logger.error("Prediction failed for uid=%s: %s", uid, e)
-        raise HTTPException(status_code=500, detail="Prediction failed. Please try again.")
+        logger.error("Prediction model inference failed for uid=%s: %s", uid, e, exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail="Prediction processing failed. Please verify your inputs and try again."
+        )
 
-    # Save this prediction to Firestore (Feeds Module 6.8: Patient History)
+    iso_now = datetime.now(timezone.utc).isoformat()
+
+    # 2. Persist prediction to Firestore (Scoped strictly to uid)
     try:
         doc_data = {
             **result,
-            "input": record.model_dump(),
+            "inputs": input_data,       # Used by Flutter History screen
+            "input": input_data,        # Backward compatibility alias
             "uid": uid,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "user_id": uid,             # Redundant alias for multi-service support
+            "created_at": iso_now,
         }
         db.collection(COLLECTION_PREDICTIONS).add(doc_data)
+        logger.info("Prediction successfully saved to Firestore for uid=%s", uid)
     except Exception as ex:
-        # Prevents breaking the API response if Firestore local testing fails
-        logger.warning("Firestore save skipped: %s", ex)
+        # Non-blocking log to ensure user still receives their immediate prediction result
+        logger.warning("Firestore save skipped for uid=%s: %s", uid, ex)
 
-    # If risk band is High, automatically raise an alert (Feeds Module 6.5: Alerts)
+    # 3. Trigger alert if risk band is High (Module 6.5)
     if result.get("risk_band") == "High":
+        cvd_prob = result.get("cvd_probability", 0.0)
         try:
-            db.collection(COLLECTION_ALERTS).add({
+            alert_doc = {
                 "uid": uid,
+                "user_id": uid,
                 "type": "HIGH_CVD_RISK",
-                "message": f"High cardiovascular risk detected (probability: {result.get('cvd_probability', 0):.0%}).",
-                "cvd_probability": result.get("cvd_probability"),
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "message": f"High cardiovascular risk detected (probability: {cvd_prob:.0%}).",
+                "cvd_probability": cvd_prob,
+                "created_at": iso_now,
                 "acknowledged": False,
-            })
-            logger.info("High risk alert raised for uid=%s", uid)
+            }
+            db.collection(COLLECTION_ALERTS).add(alert_doc)
+            logger.info("High CVD risk alert logged for uid=%s", uid)
         except Exception as alert_ex:
-            logger.warning("Alert creation skipped: %s", alert_ex)
+            logger.warning("Alert creation skipped for uid=%s: %s", uid, alert_ex)
 
-    logger.info("Prediction complete for uid=%s -> %s", uid, result.get("risk_band"))
+        # 4. Push a real device notification (FCM) so the user is warned
+        #    even if the app isn't open. Best-effort -- never raises.
+        send_high_risk_push(uid, cvd_prob)
+
+    logger.info("Prediction completed for uid=%s -> Risk: %s", uid, result.get("risk_band"))
     return result

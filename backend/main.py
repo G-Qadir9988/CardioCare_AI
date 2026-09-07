@@ -1,11 +1,16 @@
 """
 CardioCare AI - Backend Entry Point
-Run locally with:  uvicorn main:app --reload
+Run locally with:   uvicorn main:app --reload
 Swagger docs at:    http://127.0.0.1:8000/docs
 """
 
 import sys
 import logging
+from dotenv import load_dotenv
+
+# 1. Load environment variables (.env) before importing routers
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer
@@ -39,14 +44,14 @@ app.add_middleware(
 )
 
 # ===== Register module routers =====
-# Import happens here (not top of file) so Firebase + the ML model are
-# initialized only once main.py actually runs, with clear startup logging.
+# Imported after load_dotenv() so Firebase, ML model, and Gemini API keys are accessible
 from modules.auth.routes import router as auth_router
 from modules.health_data.routes import router as health_data_router
 from modules.prediction.routes import router as prediction_router
 from modules.alerts.routes import router as alerts_router
 from modules.history.routes import router as history_router
 from modules.chat.routes import router as chat_router
+from modules.recommendations.routes import router as recommendations_router
 
 app.include_router(auth_router)
 app.include_router(health_data_router)
@@ -54,6 +59,7 @@ app.include_router(prediction_router)
 app.include_router(alerts_router)
 app.include_router(history_router)
 app.include_router(chat_router)
+app.include_router(recommendations_router)
 
 
 @app.get("/")

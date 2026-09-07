@@ -19,8 +19,16 @@ dependencies:
   cloud_firestore: ^6.8.0
   firebase_storage: ^13.0.0
   image_picker: ^1.1.2
-  geolocator: ^14.0.3
-  http: ^1.6.0
+  geolocator: 14.0.2
+  http: ^1.2.2
+  flutter_markdown_plus: ^1.0.3
+  speech_to_text: ^7.0.0
+  firebase_messaging: ^16.5.0
+  flutter_local_notifications: ^18.0.1
+  pdf: ^3.10.7
+  printing: ^5.12.0
+  syncfusion_flutter_gauges: ^32.1.22
+  shared_preferences: ^2.3.2
   
 
 
@@ -37,4 +45,63 @@ flutter:
   assets:             # <-- Only one 'assets:' key
     - assets/images/logo.png
     - assets/images/splash_bg.png
-
+    - assets/images/signup_icon.png
+    - assets/images/terms_icon.png
+    - assets/images/add_data_icon.png
+    - assets/images/ai_analysis_icon.png
+    - assets/images/reports_icon.png
+    - assets/images/ai_assistant_icon.png
+    - assets/images/emergency_icon.png
+    - assets/images/heart_rate_icon.png
+    - assets/images/blood_pressure_icon.png
+    - assets/images/blood_sugar_icon.png
+    - assets/images/personal_info_icon.png
+    - assets/images/medical_history_icon.png
+    - assets/images/medications_icon.png
+    - assets/images/settings_icon.png
+    - assets/images/help_support_icon.png
+    - assets/images/about_us_icon.png
+    - assets/images/logout_icon.png
+    - assets/images/edit_profile_icon.png
+    - assets/images/change_password_icon.png
+    - assets/images/privacy_settings_icon.png
+    - assets/images/data_privacy_icon.png
+    - assets/images/delete_account_icon.png
+    - assets/images/health_overview_icon.png
+    - assets/images/ai_prediction_icon.png
+    - assets/images/average_trends_icon.png
+    - assets/images/personalized_recommendations_icon.png
+    - assets/images/ai_chat_assistant_icon.png
+    - assets/images/emergency_guide_icon.png
+    - assets/images/alerts_notifications_icon.png
+    - assets/images/add_health_data_title_icon.png
+    - assets/images/age_icon.png
+    - assets/images/gender_icon.png
+    - assets/images/height_icon.png
+    - assets/images/weight_icon.png
+    - assets/images/systolic_bp_icon.png
+    - assets/images/diastolic_bp_icon.png
+    - assets/images/cholesterol_icon.png
+    - assets/images/glucose_icon.png
+    - assets/images/smoking_icon.png
+    - assets/images/alcohol_icon.png
+    - assets/images/physical_activity_icon.png
+    - assets/images/nearby_hospitals_icon.png
+    - assets/images/health_education_icon.png
+    - assets/images/warm_up_icon.png
+    - assets/images/brisk_walk_icon.png
+    - assets/images/active_cardio_icon.png
+    - assets/images/cool_down_icon.png
+    - assets/images/daily_fact_icon.png
+    - assets/images/emergency_guide_icon.png
+    - assets/images/heart_healthy_nutrition_icon.png
+    - assets/images/cardio_exercise_routine_icon.png
+    - assets/images/diet_plan_icon.png
+    - assets/images/exercise_plan_icon.png
+    - assets/images/lifestyle_tips_icon.png
+    - assets/images/risk_shield_low_icon.png
+    - assets/images/risk_shield_moderate_icon.png
+    - assets/images/risk_shield_high_icon.png
+    - assets/images/ai_prediction_result_icon.png
+    - assets/images/recommendations_icon.png
+    - assets/animations/

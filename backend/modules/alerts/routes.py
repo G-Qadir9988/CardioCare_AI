@@ -40,3 +40,21 @@ def acknowledge_alert(alert_id: str, user: dict = Depends(get_current_user)):
 
     doc_ref.update({"acknowledged": True})
     return {"message": "Alert acknowledged"}
+
+
+@router.delete("/{alert_id}")
+def dismiss_alert(alert_id: str, user: dict = Depends(get_current_user)):
+    """
+    Permanently dismisses an alert (used by the "Dismiss" button on the
+    Alerts & Notifications screen). Unlike acknowledge, this removes the
+    alert entirely so it won't reappear on the next screen load / refresh.
+    """
+    uid = user["uid"]
+    doc_ref = db.collection(COLLECTION_ALERTS).document(alert_id)
+    doc = doc_ref.get()
+
+    if not doc.exists or doc.to_dict().get("uid") != uid:
+        raise HTTPException(status_code=404, detail="Alert not found.")
+
+    doc_ref.delete()
+    return {"message": "Alert dismissed"}

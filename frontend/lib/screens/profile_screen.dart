@@ -6,7 +6,10 @@ import 'services/user_service.dart';
 import 'personal_information_screen.dart';
 import 'settings_screen.dart';
 import 'medications_screen.dart';
+import 'help_support_screen.dart';
+import 'widgets/app_bottom_nav.dart';
 
+// line no. 401 to get about us screen
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -15,7 +18,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final int _selectedIndex = 4;
   final UserService _userService = UserService();
   bool _isUploadingImage = false;
   Future<void> _pickAndUploadImage() async {
@@ -327,76 +329,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   children: [
                     _buildMenuItem(
-                icon: Icons.person_outline_rounded,
-                iconColor: const Color(0xFF0284C7),
-                iconBg: const Color(0xFFE0F2FE),
-                title: 'Personal Information',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PersonalInformationScreen(),
-                    ),
-                  );
-                },
-              
+                      icon: Icons.person_outline_rounded,
+                      iconColor: const Color(0xFF0284C7),
+                      iconBg: const Color(0xFFE0F2FE),
+                      iconAsset: 'assets/images/personal_info_icon.png',
+                      title: 'Personal Information',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const PersonalInformationScreen(),
+                          ),
+                        );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.assignment_outlined,
                       iconColor: const Color(0xFF0D9488),
                       iconBg: const Color(0xFFE6FFFA),
+                      iconAsset: 'assets/images/medical_history_icon.png',
                       title: 'Medical History',
                       onTap: () =>
                           Navigator.pushReplacementNamed(context, '/history'),
                     ),
                     _buildDivider(),
                     _buildMenuItem(
-  icon: Icons.medication_outlined,
-  iconColor: const Color(0xFF00A3B5),
-  iconBg: const Color(0xFFE0F7FA),
-  title: 'Medications',
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const MedicationsScreen()),
-    );
-  },
-),
+                      icon: Icons.medication_outlined,
+                      iconColor: const Color(0xFF00A3B5),
+                      iconBg: const Color(0xFFE0F7FA),
+                      iconAsset: 'assets/images/medications_icon.png',
+                      title: 'Medications',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const MedicationsScreen()),
+                        );
+                      },
+                    ),
                     _buildDivider(),
-                   _buildMenuItem(
-  icon: Icons.settings_outlined,
-  iconColor: const Color(0xFF64748B),
-  iconBg: const Color(0xFFF1F5F9),
-  title: 'Settings',
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SettingsScreen()),
-    );
-  },
-),
+                    _buildMenuItem(
+                      icon: Icons.settings_outlined,
+                      iconColor: const Color(0xFF64748B),
+                      iconBg: const Color(0xFFF1F5F9),
+                      iconAsset: 'assets/images/settings_icon.png',
+                      title: 'Settings',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const SettingsScreen()),
+                        );
+                      },
+                    ),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.help_outline_rounded,
                       iconColor: const Color(0xFFD97706),
                       iconBg: const Color(0xFFFFFBEB),
+                      iconAsset: 'assets/images/help_support_icon.png',
                       title: 'Help & Support',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const HelpSupportScreen()),
+                        );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.info_outline_rounded,
                       iconColor: const Color(0xFF2563EB),
                       iconBg: const Color(0xFFEFF6FF),
+                      iconAsset: 'assets/images/about_us_icon.png',
                       title: 'About Us',
-                      onTap: () {},
+                      onTap: () {
+                        // TODO: Temporarily disabled -- fix later
+                       // Navigator.push(
+                        //   context,
+                        //  MaterialPageRoute(builder: (context) => const AboutUsScreen()),
+                        // );
+                      },
                     ),
                     _buildDivider(),
                     _buildMenuItem(
                       icon: Icons.logout_rounded,
                       iconColor: const Color(0xFFEF4444),
                       iconBg: const Color(0xFFFEE2E2),
+                      iconAsset: 'assets/images/logout_icon.png',
                       title: 'Logout',
                       isDestructive: true,
                       onTap: () => _showLogoutDialog(context),
@@ -414,57 +437,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // -------------------------------------------------------------
       // 3. BOTTOM NAVIGATION BAR
       // -------------------------------------------------------------
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: primaryBlue,
-        unselectedItemColor: Colors.grey.shade500,
-        selectedLabelStyle:
-            const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontSize: 12),
-        elevation: 12,
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushReplacementNamed(context, '/home');
-          } else if (index == 1) {
-            Navigator.pushReplacementNamed(context, '/history');
-          } else if (index == 2) {
-            Navigator.pushReplacementNamed(context, '/chat');
-          } else if (index == 3) {
-            Navigator.pushReplacementNamed(context, '/education');
-          } else if (index == 4) {
-            // Already on Profile
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month_rounded),
-            label: 'History',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_outlined),
-            activeIcon: Icon(Icons.chat_rounded),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.school_outlined),
-            activeIcon: Icon(Icons.school_rounded),
-            label: 'Education',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 4),
     );
   }
 
@@ -479,6 +452,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String title,
     required VoidCallback onTap,
     bool isDestructive = false,
+    String? iconAsset,
   }) {
     return Material(
       color: Colors.transparent,
@@ -496,7 +470,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: iconBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: iconColor, size: 20),
+                padding: const EdgeInsets.all(8),
+                child: iconAsset == null
+                    ? Icon(icon, color: iconColor, size: 20)
+                    : Image.asset(
+                        iconAsset,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          // Falls back to the Material icon if the flat
+                          // icon file hasn't been dropped into assets/images
+                          // yet, so this row never breaks over a missing file.
+                          return Icon(icon, color: iconColor, size: 20);
+                        },
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
