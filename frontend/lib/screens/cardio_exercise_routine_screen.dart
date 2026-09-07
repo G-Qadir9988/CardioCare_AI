@@ -892,7 +892,7 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
 
                           Text("$minutesDone", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F2042))),
 
-                          Text("/$_weeklyGoalMinutes min", style: const TextStyle(fontSize: 8.5, color: Colors.grey)),
+                          const Text("/$_weeklyGoalMinutes min", style: TextStyle(fontSize: 8.5, color: Colors.grey)),
 
                         ],
 
