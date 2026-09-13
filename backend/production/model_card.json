@@ -1,14 +1,14 @@
 {
-  "model_name": "Random Forest",
+  "model_name": "LGBMClassifier",
   "model_type": "sklearn",
-  "selection_metric": "Recall",
+  "selection_metric": "Accuracy",
   "metrics_on_test_set": {
-    "Model": "Random Forest",
-    "Accuracy": 71.36,
-    "Precision": 71.68,
-    "Recall": 69.68,
-    "F1": 70.67,
-    "ROC_AUC": 77.75
+    "Model": "LGBMClassifier",
+    "Accuracy": 73.5758457620953,
+    "Precision": 75.70502431118314,
+    "Recall": 68.65079365079364,
+    "F1": 72.00554956065977,
+    "ROC_AUC": 79.76
   },
   "feature_names": [
     "age",
@@ -24,6 +24,6 @@
     "active",
     "bmi"
   ],
-  "trained_at_utc": "2026-08-15T16:51:39.908641",
+  "trained_at_utc": "2026-09-13T15:57:43.719884",
   "scaler_path": "scaler.joblib"
 }
