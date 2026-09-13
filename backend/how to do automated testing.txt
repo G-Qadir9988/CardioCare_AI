@@ -1,0 +1,30 @@
+"""
+CardioCare AI - Automated Backend Test Suite
+==============================================
+Tests every module's endpoints end-to-end against a running local server.
+
+
+Generate firebase web appi key from firebase console -> project overiew -> general tab
+
+
+SETUP:
+1. In backend/.env, add these three lines (alongside your existing
+   GEMINI_API_KEY etc):
+
+       FIREBASE_WEB_API_KEY="paste your api key here"
+       TEST_EMAIL=cardiocare.tester@test.com
+       TEST_PASSWORD=TestPass123!
+
+2. Make sure your backend is running first:
+       cd backend
+       uvicorn main:app --reload
+
+RUN (from the backend/ folder, so python-dotenv finds .env):
+    pip install requests python-dotenv
+    python test_api.py  or py test_api.py
+
+This is a plain script (not pytest) so it can print a readable pass/fail
+report without needing extra pytest setup. It runs the modules in a
+sensible order: auth -> predict -> history -> health-data -> alerts ->
+chat -> recommendations.
+"""
