@@ -2,26 +2,46 @@
                                                               HOW TO RUN BACKEND
 ------------------------------------------------------------------------------------------------------------------------------------
 
-# firebase setup
+------------------------------------------------------------------------------------------------------------------------------------
+                                                firebase setup
+------------------------------------------------------------------------------------------------------------------------------------
+
 
 1) download .json file from firebase 
 2) then rename this file to "serviceAccountKey.json"
 
 ------------------------------------------------------------------------------------------------------------------------------------
-
-# gemini api key setup
+                                            gemini api key setup
+------------------------------------------------------------------------------------------------------------------------------------
 
 1) generate your gemini api key
-2) then update this key in this file backend/modules/chat/routes.py:
+2) then add this key in backend/.env
 
-GEMINI_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8...") ----> update your key in "  "
-genai.configure(api_key=GEMINI_KEY)
+------------------------------------------------------------------------------------------------------------------------------------
+                                    packages to be installed in backend folder
+------------------------------------------------------------------------------------------------------------------------------------ 
+
+# install gemini packages
+pip install google-generativeai
+
+
+# for version update
+pip install protobuf==5.29.6 google-cloud-firestore google-generativeai
+
+# google-genai
+pip install -U google-genai
+
+# install lightgbm
+pip install lightgbm
 
 
 ------------------------------------------------------------------------------------------------------------------------------------
+                                           For running backend
+------------------------------------------------------------------------------------------------------------------------------------
 
 # 1. Goto Backend folder 
-cd backend
+cd backend  
+
 
 # 2. Create Virtual environment banao 
 python -m venv .venv       or          py -m venv .venv
@@ -76,22 +96,8 @@ cd D:\CardioCare_AI_Advance\backend
 #3 run
 uvicorn main:app --reload
 
-
 ------------------------------------------------------------------------------------------------------------------------------------
-                                    packages to be installed in backend folder
------------------------------------------------------------------------------------------------------------------------------------- 
-
-# install gemini packages
-pip install google-generativeai
-
-
-# for version update
-pip install protobuf==5.29.6 google-cloud-firestore google-generativeai
-
-# google-genai
-pip install -U google-genai
-
-
+                                         For Testing
 ------------------------------------------------------------------------------------------------------------------------------------
 
 
