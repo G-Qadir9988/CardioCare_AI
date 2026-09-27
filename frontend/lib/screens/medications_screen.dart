@@ -381,8 +381,22 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
 
                                   await _medsCollection!.add(newMed.toMap());
                                   if (mounted) Navigator.pop(ctx);
-                                } catch (_) {
+                                } catch (e) {
+                                  // Was previously `catch (_) {}` -- silently
+                                  // swallowed the real Firestore error (e.g.
+                                  // permission-denied), which is why nothing
+                                  // ever appeared to happen on save failure.
+                                  debugPrint('Error adding medication: $e');
                                   setSheetState(() => isSaving = false);
+                                  if (ctx.mounted) {
+                                    ScaffoldMessenger.of(ctx).showSnackBar(
+                                      SnackBar(
+                                        backgroundColor: const Color(0xFFEF4444),
+                                        content: Text('Could not save medication: $e'),
+                                        duration: const Duration(seconds: 4),
+                                      ),
+                                    );
+                                  }
                                 }
                               },
                         child: isSaving
@@ -522,6 +536,32 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                   builder: (context, medSnapshot) {
                     if (medSnapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator(color: primaryTeal));
+                    }
+
+                    // Was previously unchecked -- a Firestore read error
+                    // (e.g. permission-denied) would just fall through to
+                    // an empty list and silently show "0 Active
+                    // Medications" forever with no indication anything was
+                    // wrong.
+                    if (medSnapshot.hasError) {
+                      debugPrint('Error loading medications: ${medSnapshot.error}');
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 32),
+                              const SizedBox(height: 10),
+                              Text(
+                                'Could not load medications:\n${medSnapshot.error}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
                     }
 
                     final docs = medSnapshot.data?.docs ?? [];
