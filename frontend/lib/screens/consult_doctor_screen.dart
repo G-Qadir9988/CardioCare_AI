@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class DynamicHospitalModel {
   final String name;
@@ -480,7 +481,9 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
                             ),
                           ),
                         )
-                      : ListView.builder(
+                      : BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: ListView.builder(
                           physics: const BouncingScrollPhysics(),
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                           itemCount: filteredHospitals.length,
@@ -489,6 +492,7 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
                             return _buildHospitalCard(hospital, primaryBlue, primaryNavy);
                           },
                         ),
+          ),
             ),
           ],
         ),

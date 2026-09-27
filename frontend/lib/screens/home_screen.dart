@@ -14,6 +14,7 @@ import 'services/alerts_service.dart';
 import 'services/api_config.dart';
 import 'services/user_service.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
   bool _isLoading = true;
   final AlertsService _alertsService = AlertsService();
   final UserService _userService = UserService();
@@ -47,6 +49,12 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchAndComputeDashboardData();
     _fetchUnreadAlertCount();
     _loadHeartRateAverage();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   /// Computes a real 7-day average heart rate from readings the user has
@@ -250,7 +258,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ]);
           },
           color: primaryBlue,
-          child: SingleChildScrollView(
+          child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
+            controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
             child: Column(
@@ -698,7 +709,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                Row(
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFF0284C7).withValues(alpha: 0.07),
+                        const Color(0xFF9333EA).withValues(alpha: 0.05),
+                        const Color(0xFFF8FAFC),
+                      ],
+                      stops: const [0.0, 0.4, 1.0],
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.12)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0284C7).withValues(alpha: 0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // 1. Add Data
@@ -778,11 +812,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                   ],
+                  ),
                 ),
 
                 const SizedBox(height: 20),
               ],
             ),
+          ),
           ),
         ),
       ),

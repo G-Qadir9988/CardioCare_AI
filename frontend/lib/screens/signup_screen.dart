@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'terms_conditions_screen.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 
 class SignupScreen extends StatefulWidget {
@@ -159,7 +160,9 @@ class _SignupScreenState extends State<SignupScreen> {
       backgroundColor: surfaceBg,
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
+          child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
             child: Form(
@@ -526,6 +529,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

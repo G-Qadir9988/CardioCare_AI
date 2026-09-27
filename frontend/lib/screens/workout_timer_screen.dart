@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 
 
@@ -540,7 +541,9 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
             Expanded(
 
-              child: SingleChildScrollView(
+              child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
 
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
 
@@ -905,6 +908,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
                 ),
 
               ),
+          ),
 
             ),
 
@@ -1010,7 +1014,9 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
           padding: const EdgeInsets.symmetric(horizontal: 28.0),
 
-          child: SingleChildScrollView(
+          child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
 
             child: Column(
 
@@ -1268,6 +1274,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
             ),
 
+          ),
           ),
 
         ),

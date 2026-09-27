@@ -7,6 +7,8 @@ import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'workout_timer_screen.dart';
+import 'widgets/bottom_fade_scroll.dart';
+import 'widgets/horizontal_scroll_indicator.dart';
 
 
 
@@ -58,16 +60,23 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
 
   bool _loadingProgress = true;
 
-
+  // Controller shared between the horizontal exercise-video carousel and
+  // the scroll-position indicator bar rendered just beneath it.
+  final ScrollController _videoScrollController = ScrollController();
 
   @override
-
   void initState() {
 
     super.initState();
 
     _loadWeeklyProgress();
 
+  }
+
+  @override
+  void dispose() {
+    _videoScrollController.dispose();
+    super.dispose();
   }
 
 
@@ -286,7 +295,9 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
 
       backgroundColor: surfaceBg,
 
-      body: CustomScrollView(
+      body: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: CustomScrollView(
 
         physics: const BouncingScrollPhysics(),
 
@@ -600,6 +611,8 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
 
                     child: ListView.separated(
 
+                      controller: _videoScrollController,
+
                       scrollDirection: Axis.horizontal,
 
                       physics: const BouncingScrollPhysics(),
@@ -632,6 +645,9 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
 
                   ),
 
+                  const SizedBox(height: 10),
+                  HorizontalScrollIndicator(controller: _videoScrollController),
+
 
 
                   const SizedBox(height: 35),
@@ -647,6 +663,7 @@ class _CardioExerciseRoutineScreenState extends State<CardioExerciseRoutineScree
         ],
 
       ),
+          ),
 
     );
 

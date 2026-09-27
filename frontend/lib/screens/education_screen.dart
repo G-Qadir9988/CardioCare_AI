@@ -3,9 +3,23 @@ import 'emergency_guide_screen.dart';
 import 'heart_healthy_nutrition_screen.dart';
 import 'cardio_exercise_routine_screen.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
-class EducationScreen extends StatelessWidget {
+class EducationScreen extends StatefulWidget {
   const EducationScreen({super.key});
+
+  @override
+  State<EducationScreen> createState() => _EducationScreenState();
+}
+
+class _EducationScreenState extends State<EducationScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   // A small curated set of cardiovascular facts (AHA/WHO/Mayo Clinic style
   // guidance, paraphrased). Rotates deterministically by day-of-year, so
@@ -40,7 +54,10 @@ class EducationScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: surfaceBg,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: BottomFadeScroll(
+          fadeColor: surfaceBg,
+          child: SingleChildScrollView(
+          controller: _scrollController,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
           child: Column(
@@ -271,6 +288,7 @@ class EducationScreen extends StatelessWidget {
 
               const SizedBox(height: 20),
             ],
+          ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'services/recommendation_service.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 /// Personalized Recommendations screen.
 ///
@@ -227,7 +228,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
     return RefreshIndicator(
       onRefresh: _load,
-      child: SingleChildScrollView(
+      child: BottomFadeScroll(
+            fadeColor: const Color(0xFFF8FAFC),
+            child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
         child: Column(
@@ -277,6 +280,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           ],
         ),
       ),
+          ),
     );
   }
 

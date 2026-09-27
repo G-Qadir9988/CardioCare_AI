@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lottie/lottie.dart';
+import 'widgets/bottom_fade_scroll.dart';
+import 'widgets/horizontal_scroll_indicator.dart';
+import 'offline_video_player_screen.dart';
 
-class EmergencyGuideScreen extends StatelessWidget {
+class EmergencyGuideScreen extends StatefulWidget {
   const EmergencyGuideScreen({super.key});
+
+  @override
+  State<EmergencyGuideScreen> createState() => _EmergencyGuideScreenState();
+}
+
+class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
+  // Controller shared between the horizontal video carousel and the
+  // scroll-position indicator bar rendered just beneath it.
+  final ScrollController _videoScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _videoScrollController.dispose();
+    super.dispose();
+  }
 
   // Direct Phone Dialpad Launcher
   Future<void> _callEmergency1122() async {
@@ -83,9 +101,23 @@ class EmergencyGuideScreen extends StatelessWidget {
       },
     ];
 
+    // Video(s) bundled inside the app itself -- watchable with zero
+    // internet connection. Keep this list short: only the clip(s) that
+    // matter most in a real emergency belong here, not the full library.
+    final List<Map<String, String>> offlineTutorials = [
+      {
+        'title': 'How to Perform CPR',
+        'subtitle': 'Available without internet',
+        'assetPath': 'assets/videos/cpr_emergency_offline.mp4',
+        'thumbnail': 'assets/images/cpr_offline_thumb.jpg',
+      },
+    ];
+
     return Scaffold(
       backgroundColor: surfaceBg,
-      body: CustomScrollView(
+      body: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           // -------------------------------------------------------------
@@ -373,6 +405,7 @@ class EmergencyGuideScreen extends StatelessWidget {
                   SizedBox(
                     height: 225,
                     child: ListView.separated(
+                      controller: _videoScrollController,
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
                       itemCount: tutorials.length,
@@ -389,6 +422,57 @@ class EmergencyGuideScreen extends StatelessWidget {
                       },
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  HorizontalScrollIndicator(controller: _videoScrollController),
+
+                  const SizedBox(height: 28),
+
+                  // 6. 📴 AVAILABLE OFFLINE -- bundled video(s), no internet needed
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.wifi_off_rounded,
+                          color: Color(0xFF16A34A),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        "AVAILABLE OFFLINE",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: primaryNavy,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "No internet? These videos still work.",
+                    style: TextStyle(fontSize: 12, color: Colors.blueGrey.shade400),
+                  ),
+                  const SizedBox(height: 14),
+
+                  ...offlineTutorials.map(
+                    (vid) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _buildOfflineVideoCard(
+                        context: context,
+                        title: vid['title']!,
+                        subtitle: vid['subtitle']!,
+                        assetPath: vid['assetPath']!,
+                        thumbnailAsset: vid['thumbnail'],
+                      ),
+                    ),
+                  ),
 
                   const SizedBox(height: 35),
                 ],
@@ -397,6 +481,7 @@ class EmergencyGuideScreen extends StatelessWidget {
           ),
         ],
       ),
+          ),
     );
   }
 
@@ -539,6 +624,137 @@ class EmergencyGuideScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildOfflineVideoCard({
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required String assetPath,
+    String? thumbnailAsset,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OfflineVideoPlayerScreen(
+                  title: title,
+                  assetPath: assetPath,
+                ),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Row(
+              children: [
+                // A real thumbnail if one was supplied (bundled as a local
+                // asset -- never a network image, so this card never
+                // depends on an internet connection); otherwise fall back
+                // to a plain play icon so nothing breaks if the image is
+                // missing.
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: thumbnailAsset != null
+                        ? Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                thumbnailAsset,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _buildOfflineThumbFallback(),
+                              ),
+                              Container(color: Colors.black.withValues(alpha: 0.18)),
+                              const Center(
+                                child: Icon(
+                                  Icons.play_circle_fill_rounded,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                              ),
+                            ],
+                          )
+                        : _buildOfflineThumbFallback(),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F2042),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          const Icon(Icons.wifi_off_rounded, size: 12, color: Color(0xFF16A34A)),
+                          const SizedBox(width: 4),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11.5, color: Color(0xFF16A34A)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: Color(0xFFDC2626),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Plain play-icon block shown when no local thumbnail image was
+  /// supplied for an offline video (or the supplied asset failed to
+  /// load) -- keeps the card looking intentional either way.
+  Widget _buildOfflineThumbFallback() {
+    return Container(
+      color: const Color(0xFF0F2042),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.play_circle_fill_rounded,
+        color: Colors.white,
+        size: 30,
       ),
     );
   }

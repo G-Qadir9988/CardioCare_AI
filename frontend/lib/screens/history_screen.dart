@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'ai_prediction_result_screen.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -13,6 +14,7 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  final ScrollController _scrollController = ScrollController();
   String _selectedMetric = 'Blood Pressure';
   int _selectedPeriod = 0; // 0: Weekly, 1: Monthly
 
@@ -28,6 +30,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void initState() {
     super.initState();
     _fetchHistory();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchHistory() async {
@@ -208,7 +216,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: RefreshIndicator(
           onRefresh: _fetchHistory,
           color: primaryBlue,
-          child: SingleChildScrollView(
+          child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
+            controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics()),
             padding:
@@ -248,8 +259,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           width: 30,
                           height: 30,
                           padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE6FFFA),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6FFFA),
                             shape: BoxShape.circle,
                           ),
                           child: Image.asset(
@@ -626,6 +637,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 const SizedBox(height: 16),
               ],
             ),
+          ),
           ),
         ),
       ),

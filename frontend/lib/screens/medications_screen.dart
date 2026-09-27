@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class MedicationItem {
   final String id;
@@ -529,7 +530,9 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
 
                     final MedicationItem? nextMed = medications.isNotEmpty ? medications.first : null;
 
-                    return SingleChildScrollView(
+                    return BottomFadeScroll(
+            fadeColor: screenBg,
+            child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 20.0),
                       child: Column(
@@ -966,7 +969,8 @@ StreamBuilder<QuerySnapshot>(
                           const SizedBox(height: 20),
                         ],
                       ),
-                    );
+                    ),
+          );
                   },
                 ),
               ),
