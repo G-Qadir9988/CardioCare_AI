@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
@@ -215,7 +216,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     topRight: Radius.circular(28),
                   ),
                 ),
-                child: SingleChildScrollView(
+                child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
                   child: Column(
@@ -366,6 +369,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   ],
                 ),
               ),
+          ),
               ),
             ),
           ],

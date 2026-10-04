@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class TermsConditionsScreen extends StatelessWidget {
   const TermsConditionsScreen({super.key});
@@ -160,7 +161,9 @@ class TermsConditionsScreen extends StatelessWidget {
 
             // 2. SCROLLABLE BODY
             Expanded(
-              child: SingleChildScrollView(
+              child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
                 child: Column(
@@ -201,6 +204,7 @@ class TermsConditionsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+          ),
             ),
 
             // 3. BOTTOM CLOSE BUTTON

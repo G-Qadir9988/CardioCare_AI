@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'personal_information_screen.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -458,7 +459,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     topRight: Radius.circular(28),
                   ),
                 ),
-                child: SingleChildScrollView(
+                child: BottomFadeScroll(
+            fadeColor: screenBg,
+            child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 22.0),
                   child: Column(
@@ -642,6 +645,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
+          ),
               ),
             ),
           ],

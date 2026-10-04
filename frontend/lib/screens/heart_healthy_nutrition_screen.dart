@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lottie/lottie.dart';
+import 'widgets/bottom_fade_scroll.dart';
+import 'widgets/horizontal_scroll_indicator.dart';
 
-class HeartHealthyNutritionScreen extends StatelessWidget {
+class HeartHealthyNutritionScreen extends StatefulWidget {
   const HeartHealthyNutritionScreen({super.key});
+
+  @override
+  State<HeartHealthyNutritionScreen> createState() => _HeartHealthyNutritionScreenState();
+}
+
+class _HeartHealthyNutritionScreenState extends State<HeartHealthyNutritionScreen> {
+  // Controller shared between the horizontal nutrition-video carousel and
+  // the scroll-position indicator bar rendered just beneath it.
+  final ScrollController _videoScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _videoScrollController.dispose();
+    super.dispose();
+  }
 
   Future<void> _launchYouTubeVideo(String url) async {
     final Uri uri = Uri.parse(url);
@@ -51,7 +68,9 @@ class HeartHealthyNutritionScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: surfaceBg,
-      body: CustomScrollView(
+      body: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           // -------------------------------------------------------------
@@ -208,6 +227,7 @@ class HeartHealthyNutritionScreen extends StatelessWidget {
                   SizedBox(
                     height: 215,
                     child: ListView.separated(
+                      controller: _videoScrollController,
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
                       itemCount: nutritionVideos.length,
@@ -224,6 +244,8 @@ class HeartHealthyNutritionScreen extends StatelessWidget {
                       },
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  HorizontalScrollIndicator(controller: _videoScrollController),
 
                   const SizedBox(height: 35),
                 ],
@@ -232,6 +254,7 @@ class HeartHealthyNutritionScreen extends StatelessWidget {
           ),
         ],
       ),
+          ),
     );
   }
 

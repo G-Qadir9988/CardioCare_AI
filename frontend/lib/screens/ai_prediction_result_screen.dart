@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'consult_doctor_screen.dart';
 import 'recommendations_screen.dart';
 import 'services/pdf_report_service.dart';
 import 'services/user_service.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class AiPredictionResultScreen extends StatelessWidget {
   final double confidenceScore;
@@ -511,7 +513,9 @@ class AiPredictionResultScreen extends StatelessWidget {
 
             // 2. SCROLLABLE BODY
             Expanded(
-              child: SingleChildScrollView(
+              child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
                 child: Column(
@@ -672,13 +676,13 @@ Column(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                Icon(Icons.fact_check_rounded, color: primaryNavy, size: 18),
-                                SizedBox(width: 8),
+                                const Icon(Icons.fact_check_rounded, color: primaryNavy, size: 18),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'Your Health Inputs',
-                                  style: TextStyle(
+                                  subtitle != null ? 'Your 7-Day Average Inputs' : 'Your Health Inputs',
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     color: primaryNavy,
@@ -689,7 +693,9 @@ Column(
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'The exact values used to calculate this result.',
+                              subtitle != null
+                                  ? 'Averaged over your last 7 days of entries \u2014 used to calculate this result.'
+                                  : 'The exact values used to calculate this result.',
                               style: TextStyle(fontSize: 11.5, color: Colors.grey.shade500),
                             ),
                             const SizedBox(height: 14),
@@ -701,6 +707,14 @@ Column(
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    // A3. INPUT LEVELS BAR CHART -- all 7 inputs on one
+                    // chart, shown alongside the info-tile cards above
+                    // whenever there's data to chart.
+                    if (_inputTiles.isNotEmpty) ...[
+                      _buildRiskFactorChart(),
                       const SizedBox(height: 16),
                     ],
 
@@ -951,11 +965,236 @@ Column(
                   ],
                 ),
               ),
+          ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  // Renders all 7 inputs together as one bar chart -- bar height/color shows
+  // severity (green/amber/red), the label on each bar shows the real value
+  // (e.g. "136/76", "Above Normal", "Sedentary") so it's still meaningful,
+  // not just an abstract number. Uses the same Syncfusion charts package
+  // family already used for the gauge on the Home screen.
+  Widget _buildRiskFactorChart() {
+    final levels = _riskFactorLevels;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: const [
+                Icon(Icons.bar_chart_rounded, color: Color(0xFF0F172A), size: 18),
+                SizedBox(width: 8),
+                Text(
+                  'Input Levels Overview',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(
+              subtitle != null
+                  ? 'How each 7-day-average input compares -- green is normal, red needs attention.'
+                  : 'How each input compares -- green is normal, red needs attention.',
+              style: TextStyle(fontSize: 11.5, color: Colors.grey.shade500),
+            ),
+          ),
+          SizedBox(
+            height: 220,
+            child: SfCartesianChart(
+              margin: const EdgeInsets.only(top: 16),
+              plotAreaBorderWidth: 0,
+              primaryXAxis: CategoryAxis(
+                majorGridLines: const MajorGridLines(width: 0),
+                axisLine: AxisLine(color: Colors.grey.shade300),
+                labelStyle: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
+              ),
+              primaryYAxis: NumericAxis(
+                minimum: 0,
+                maximum: 3,
+                interval: 1,
+                isVisible: false,
+              ),
+              tooltipBehavior: TooltipBehavior(
+                enable: true,
+                canShowMarker: false,
+                builder: (data, point, series, pointIndex, seriesIndex) {
+                  final entry = data as Map<String, dynamic>;
+                  final level = entry['level'] as int;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          (entry['label'] as String).replaceAll('\n', ' '),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '${entry['value']} \u2022 ${_severityLabel(level)}',
+                          style: TextStyle(color: _levelColor(level), fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              series: <CartesianSeries>[
+                ColumnSeries<Map<String, dynamic>, String>(
+                  name: 'Risk Level',
+                  dataSource: levels,
+                  xValueMapper: (data, _) => data['label'] as String,
+                  // Height is level+1 (1/2/3), not the raw 0-2 level --
+                  // otherwise a "Normal"/"No" bar at level 0 would render
+                  // with zero height and look like a missing bar instead
+                  // of a good result. Color still comes from the true
+                  // 0-2 severity below, so green/amber/red stays accurate.
+                  yValueMapper: (data, _) => (data['level'] as int) + 1,
+                  pointColorMapper: (data, _) => _levelColor(data['level'] as int),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                  width: 0.55,
+                  dataLabelSettings: DataLabelSettings(
+                    isVisible: true,
+                    labelAlignment: ChartDataLabelAlignment.outer,
+                    textStyle: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A),
+                    ),
+                    builder: (data, point, series, pointIndex, seriesIndex) {
+                      return Text(
+                        data['value'] as String,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Converts the 7-day-average inputs into a common 0-2 severity scale so
+  // they can all sit on one bar chart together, even though they're stored
+  // very differently (BP is a real number, Cholesterol/Glucose are 1-3
+  // level codes, Smoking/Alcohol/Activity are 0/1 flags). Gender is left
+  // out -- it isn't a risk "level". 0 = Normal/good, 1 = Elevated, 2 = High.
+  List<Map<String, dynamic>> get _riskFactorLevels {
+    final inData = inputs ?? {};
+
+    final apHi = (inData['ap_hi'] as num?)?.toDouble() ?? 120.0;
+    final apLo = (inData['ap_lo'] as num?)?.toDouble() ?? 80.0;
+    final chol = (inData['cholesterol'] as num?)?.toInt() ?? 1;
+    final gluc = (inData['gluc'] as num?)?.toInt() ?? 1;
+    final smoke = (inData['smoke'] as num?)?.toInt() ?? 0;
+    final alco = (inData['alco'] as num?)?.toInt() ?? 0;
+    final active = (inData['active'] as num?)?.toInt() ?? 1;
+
+    int bpLevel;
+    if (apHi >= 140 || apLo >= 90) {
+      bpLevel = 2;
+    } else if (apHi >= 130 || apLo >= 80) {
+      bpLevel = 1;
+    } else {
+      bpLevel = 0;
+    }
+
+    return [
+      {
+        'label': 'Blood\nPressure',
+        'level': bpLevel,
+        'value': '${apHi.toInt()}/${apLo.toInt()}',
+      },
+      {
+        'label': 'Cholesterol',
+        'level': (chol - 1).clamp(0, 2),
+        'value': _levelLabel(chol),
+      },
+      {
+        'label': 'Glucose',
+        'level': (gluc - 1).clamp(0, 2),
+        'value': _levelLabel(gluc),
+      },
+      {
+        'label': 'Smoking',
+        'level': smoke == 1 ? 2 : 0,
+        'value': _yesNo(smoke),
+      },
+      {
+        'label': 'Alcohol',
+        'level': alco == 1 ? 2 : 0,
+        'value': _yesNo(alco),
+      },
+      {
+        // Sedentary is the risk state here, so it's flipped: active == 0
+        // (Sedentary) is the "high" bar, active == 1 is "normal".
+        'label': 'Activity',
+        'level': active == 1 ? 0 : 2,
+        'value': active == 1 ? 'Active' : 'Sedentary',
+      },
+    ];
+  }
+
+  Color _levelColor(int level) {
+    switch (level) {
+      case 2:
+        return const Color(0xFFEF4444); // red
+      case 1:
+        return const Color(0xFFF59E0B); // amber
+      default:
+        return const Color(0xFF10B981); // green
+    }
+  }
+
+  String _severityLabel(int level) {
+    switch (level) {
+      case 2:
+        return 'High';
+      case 1:
+        return 'Elevated';
+      default:
+        return 'Normal';
+    }
   }
 
   Widget _buildIssueRow(String title, String subtitle, Color bulletColor) {

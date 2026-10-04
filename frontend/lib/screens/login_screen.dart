@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'services/push_notification_service.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -82,12 +84,34 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       }
 
       if (mounted) {
-        setState(() => _isLoading = false);
         // Register this device for push notifications now that we have a
         // logged-in user (High CVD risk alerts push here -- see
         // modules/prediction/routes.py on the backend).
         PushNotificationService.instance.syncTokenWithBackend();
-        Navigator.pushReplacementNamed(context, '/home');
+
+        // Role-based routing: look up the logged-in user's role in
+        // Firestore and send doctors to the Doctor Portal, everyone else
+        // (patients, or older accounts with no role field yet) to /home.
+        String role = 'patient';
+        try {
+          final userDoc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user!.uid)
+              .get();
+          role = (userDoc.data()?['role'] as String?) ?? 'patient';
+        } catch (_) {
+          // If the role lookup fails for any reason, fall back to the
+          // normal patient home rather than blocking login entirely.
+        }
+
+        setState(() => _isLoading = false);
+
+        if (mounted) {
+          Navigator.pushReplacementNamed(
+            context,
+            role == 'doctor' ? '/doctor_home' : '/home',
+          );
+        }
       }
     } on FirebaseAuthException catch (e) {
       setState(() => _isLoading = false);
@@ -290,7 +314,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       backgroundColor: surfaceBg,
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
+          child: BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
             child: Form(
@@ -591,6 +617,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

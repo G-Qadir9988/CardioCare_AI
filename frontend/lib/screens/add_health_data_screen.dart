@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/prediction_service.dart';
 import 'ai_prediction_result_screen.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 class AddHealthDataScreen extends StatefulWidget {
   const AddHealthDataScreen({super.key});
@@ -30,6 +31,18 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
   final TextEditingController _apLoController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
+  // Scroll indicator for the form.
+  final ScrollController _scrollController = ScrollController();
+
+  // One FocusNode per numeric field so tapping ANYWHERE on a card (not just
+  // the tiny number itself) focuses that field's keyboard input.
+  final FocusNode _ageFocus = FocusNode();
+  final FocusNode _heightFocus = FocusNode();
+  final FocusNode _weightFocus = FocusNode();
+  final FocusNode _heartRateFocus = FocusNode();
+  final FocusNode _apHiFocus = FocusNode();
+  final FocusNode _apLoFocus = FocusNode();
+
   // Height can be entered in cm or ft/in -- always converted to cm before
   // it's sent to the backend, since the ML model expects height_cm.
   String _heightUnit = 'cm'; // 'cm' | 'ft'
@@ -53,6 +66,13 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     _apHiController.dispose();
     _apLoController.dispose();
     _notesController.dispose();
+    _scrollController.dispose();
+    _ageFocus.dispose();
+    _heightFocus.dispose();
+    _weightFocus.dispose();
+    _heartRateFocus.dispose();
+    _apHiFocus.dispose();
+    _apLoFocus.dispose();
     super.dispose();
   }
 
@@ -165,6 +185,16 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
           ),
         );
       }
+    } else {
+      // Required field left empty, or a value outside the allowed range --
+      // each invalid card already shows its own red hint, this just makes
+      // sure the user notices something needs fixing.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red.shade600,
+          content: const Text('Please fix the highlighted fields before continuing.'),
+        ),
+      );
     }
   }
 
@@ -177,11 +207,15 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     return Scaffold(
       backgroundColor: surfaceBg,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: BottomFadeScroll(
+          fadeColor: surfaceBg,
+          child: SingleChildScrollView(
+          controller: _scrollController,
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
           physics: const BouncingScrollPhysics(),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -310,6 +344,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   label: 'Age',
                   unit: 'years',
                   controller: _ageController,
+                  focusNode: _ageFocus,
                   hint: '50',
                   min: 1,
                   max: 120,
@@ -343,6 +378,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   label: 'Weight',
                   unit: 'kg',
                   controller: _weightController,
+                  focusNode: _weightFocus,
                   hint: '70',
                   min: 20,
                   max: 300,
@@ -360,6 +396,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   label: 'Heart Rate',
                   unit: 'bpm',
                   controller: _heartRateController,
+                  focusNode: _heartRateFocus,
                   hint: '72',
                   min: 40,
                   max: 200,
@@ -374,6 +411,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   label: 'Systolic Blood Pressure (ap_hi)',
                   unit: 'mmHg',
                   controller: _apHiController,
+                  focusNode: _apHiFocus,
                   hint: '120',
                   min: 60,
                   max: 250,
@@ -388,6 +426,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                   label: 'Diastolic Blood Pressure (ap_lo)',
                   unit: 'mmHg',
                   controller: _apLoController,
+                  focusNode: _apLoFocus,
                   hint: '80',
                   min: 30,
                   max: 200,
@@ -593,6 +632,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
               ],
             ),
           ),
+          ),
         ),
       ),
     );
@@ -626,16 +666,19 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
       );
     }
 
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => FocusScope.of(context).requestFocus(_heightFocus),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: iconColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: iconColor.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: iconColor.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -690,6 +733,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
           if (_heightUnit == 'cm')
             TextFormField(
               controller: _heightController,
+              focusNode: _heightFocus,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(
                 fontSize: 17,
@@ -702,7 +746,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                 hintStyle: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade300,
+                  color: Colors.grey.shade500,
                 ),
                 border: InputBorder.none,
                 isDense: true,
@@ -735,7 +779,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                       hintStyle: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade300,
+                        color: Colors.grey.shade500,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -766,7 +810,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
                       hintStyle: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade300,
+                        color: Colors.grey.shade500,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -785,6 +829,7 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
             ),
         ],
       ),
+      ),
     );
   }
 
@@ -799,105 +844,116 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
     required String hint,
     required double min,
     required double max,
+    required FocusNode focusNode,
     String? iconAsset,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(14),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => FocusScope.of(context).requestFocus(focusNode),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          // Light tint of the field's own accent color, instead of plain
+          // white, so each card is visually distinct at a glance.
+          color: iconColor.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: iconColor.withValues(alpha: 0.16)),
+          boxShadow: [
+            BoxShadow(
+              color: iconColor.withValues(alpha: 0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-            child: SizedBox(
-              width: 22,
-              height: 22,
-              child: iconAsset == null
-                  ? Icon(icon, color: iconColor, size: 22)
-                  : Image.asset(
-                      iconAsset,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        // Falls back to the Material icon if the flat icon
-                        // file hasn't been added/renamed yet, so the form
-                        // never breaks over a missing asset.
-                        return Icon(icon, color: iconColor, size: 22);
-                      },
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: iconAsset == null
+                    ? Icon(icon, color: iconColor, size: 22)
+                    : Image.asset(
+                        iconAsset,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          // Falls back to the Material icon if the flat icon
+                          // file hasn't been added/renamed yet, so the form
+                          // never breaks over a missing asset.
+                          return Icon(icon, color: iconColor, size: 22);
+                        },
+                      ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
                     ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
                   ),
-                ),
-                Text(
-                  '($unit)',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF94A3B8),
+                  Text(
+                    '($unit)',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF94A3B8),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 75,
-            child: TextFormField(
-              controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+                ],
               ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: TextStyle(
+            ),
+            SizedBox(
+              width: 92,
+              child: TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textAlign: TextAlign.end,
+                style: const TextStyle(
                   fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade300,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F172A),
                 ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey.shade500,
+                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                  errorMaxLines: 2,
+                  errorStyle: const TextStyle(fontSize: 10, height: 0.9, color: Colors.redAccent),
+                ),
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) return 'Required';
+                  final numVal = double.tryParse(val.trim());
+                  if (numVal == null) return 'Numbers only';
+                  if (numVal < min || numVal > max) {
+                    return 'Must be $min-$max';
+                  }
+                  return null;
+                },
               ),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Req';
-                final numVal = double.tryParse(val.trim());
-                if (numVal == null || numVal < min || numVal > max) {
-                  return '$min-$max';
-                }
-                return null;
-              },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -918,12 +974,12 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: iconColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: iconColor.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: iconColor.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

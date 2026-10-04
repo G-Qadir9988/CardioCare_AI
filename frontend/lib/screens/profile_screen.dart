@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data'; // <-- ADD THIS LINE
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'services/user_service.dart';
 import 'personal_information_screen.dart';
 import 'settings_screen.dart';
 import 'medications_screen.dart';
 import 'help_support_screen.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 // line no. 401 to get about us screen
 class ProfileScreen extends StatefulWidget {
@@ -19,42 +22,87 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final UserService _userService = UserService();
+  final ScrollController _scrollController = ScrollController();
   bool _isUploadingImage = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickAndUploadImage() async {
     final ImagePicker picker = ImagePicker();
     final XFile? pickedFile = await picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 256,
-      maxHeight: 256,
-      imageQuality: 60,
+      maxWidth: 800,
+      maxHeight: 800,
+      imageQuality: 85,
     );
 
-    if (pickedFile != null) {
-      setState(() => _isUploadingImage = true);
-      try {
-        final bytes = await pickedFile.readAsBytes();
-        await _userService.saveProfileImageBase64(bytes);
+    if (pickedFile == null) return;
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              backgroundColor: Color(0xFF10B981),
-              content: Text("Profile picture updated!"),
-            ),
-          );
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: const Color(0xFFEF4444),
-              content: Text("Failed to update picture: ${e.toString()}"),
-            ),
-          );
-        }
-      } finally {
-        if (mounted) setState(() => _isUploadingImage = false);
+    // image_cropper drives its crop UI through native Android/iOS views,
+    // so it doesn't work on the Flutter web target we use for quick dev
+    // testing in Chrome. On web we skip straight to upload with the
+    // original picked image; on a real device the person gets the full
+    // pinch-to-zoom, drag-to-reposition circular crop screen.
+    Uint8List? finalBytes;
+    if (!kIsWeb) {
+      final CroppedFile? cropped = await ImageCropper().cropImage(
+        sourcePath: pickedFile.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 80,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Adjust Photo',
+            toolbarColor: const Color(0xFF0F172A),
+            toolbarWidgetColor: Colors.white,
+            activeControlsWidgetColor: const Color(0xFF0082FB),
+            cropStyle: CropStyle.circle,
+            aspectRatioPresets: const [CropAspectRatioPreset.square],
+            initAspectRatio: CropAspectRatioPreset.square,
+            lockAspectRatio: true,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(
+            title: 'Adjust Photo',
+            cropStyle: CropStyle.circle,
+            aspectRatioPresets: const [CropAspectRatioPreset.square],
+            aspectRatioLockEnabled: true,
+            resetAspectRatioEnabled: false,
+          ),
+        ],
+      );
+      if (cropped == null) return; // user backed out of the crop screen
+      finalBytes = await cropped.readAsBytes();
+    } else {
+      finalBytes = await pickedFile.readAsBytes();
+    }
+
+    setState(() => _isUploadingImage = true);
+    try {
+      await _userService.saveProfileImageBase64(finalBytes);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF10B981),
+            content: Text("Profile picture updated!"),
+          ),
+        );
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFFEF4444),
+            content: Text("Failed to update picture: ${e.toString()}"),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingImage = false);
     }
   }
 
@@ -111,7 +159,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: surfaceBg,
-      body: SingleChildScrollView(
+      body: BottomFadeScroll(
+        fadeColor: surfaceBg,
+        child: SingleChildScrollView(
+        controller: _scrollController,
         physics: const BouncingScrollPhysics(),
         child: Column(
           children: [
@@ -432,6 +483,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 25),
           ],
         ),
+      ),
       ),
 
       // -------------------------------------------------------------

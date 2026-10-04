@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'services/alerts_service.dart';
 import 'services/recommendation_service.dart';
+import 'widgets/bottom_fade_scroll.dart';
 
 /// A single item shown in the notification list. Built from one of three
 /// real sources in the app -- see [_NotificationsScreenState._loadAll]:
@@ -588,13 +589,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ? const Center(child: CircularProgressIndicator())
                     : _filteredList.isEmpty
                         ? _buildEmptyState()
-                        : ListView.separated(
+                        : BottomFadeScroll(
+            fadeColor: surfaceBg,
+            child: ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                             padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
                             itemCount: _filteredList.length,
                             separatorBuilder: (ctx, idx) => const SizedBox(height: 12),
                             itemBuilder: (ctx, idx) => _buildNotificationCard(_filteredList[idx]),
                           ),
+          ),
               ),
             ),
 
