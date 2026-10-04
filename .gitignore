@@ -57,3 +57,5 @@ __pycache__/
 # Root-level source csv
 !cardio_train.csv
 !*.csv
+serviceAccountKey.json
+**/serviceAccountKey.json
