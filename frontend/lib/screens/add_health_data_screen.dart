@@ -1,6 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'services/prediction_service.dart';
 import 'ai_prediction_result_screen.dart';
 import 'widgets/bottom_fade_scroll.dart';
@@ -95,22 +96,27 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
   /// cardiovascular risk dataset/model -- the trained model was never
   /// given a heart_rate feature, so sending it to /predict would either be
   /// silently ignored or rejected by the backend schema. Keeping it in a
-  /// separate local log (instead of the `healthData` payload below) means
-  /// the risk score stays accurate to what the model actually uses, while
-  /// this reading still gets tracked and averaged for the dashboard.
-  Future<void> _logHeartRateLocally(int bpm) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('heart_rate_log');
-    final List<dynamic> log = raw != null ? jsonDecode(raw) as List<dynamic> : [];
+  /// separate Firestore subcollection (instead of the `healthData` payload
+  /// below) means the risk score stays accurate to what the model actually
+  /// uses, while this reading still gets tracked and averaged for the
+  /// dashboard.
+  ///
+  /// Stored in Firestore under the user's own account (not local device
+  /// storage) so it's tied to the account itself -- it survives server
+  /// restarts, app reinstalls, and shows up correctly even if the same
+  /// device is later used to log into a different account.
+  Future<void> _logHeartRate(int bpm) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return; // not signed in -- nothing to attach this reading to
 
-    log.add({
-      'date': DateTime.now().toIso8601String(),
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('heart_rate_log')
+        .add({
       'value': bpm,
+      'createdAt': FieldValue.serverTimestamp(),
     });
-
-    // Cap the log so it can't grow unbounded over months of use.
-    final trimmed = log.length > 60 ? log.sublist(log.length - 60) : log;
-    await prefs.setString('heart_rate_log', jsonEncode(trimmed));
   }
 
   Future<void> _saveData() async {
@@ -151,10 +157,10 @@ class _AddHealthDataScreenState extends State<AddHealthDataScreen> {
       setState(() => _isLoading = true);
 
       // Logged separately from `healthData` on purpose -- see
-      // _logHeartRateLocally's doc comment above.
+      // _logHeartRate's doc comment above.
       final heartRateBpm = int.tryParse(_heartRateController.text.trim());
       if (heartRateBpm != null) {
-        await _logHeartRateLocally(heartRateBpm);
+        await _logHeartRate(heartRateBpm);
       }
 
       try {

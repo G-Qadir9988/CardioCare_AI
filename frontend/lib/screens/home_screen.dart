@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:lottie/lottie.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_prediction_result_screen.dart';
 import 'add_health_data_screen.dart';
@@ -40,6 +40,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String _riskTier = "MODERATE";
   String _riskMessage = "Moderate probability detected. Maintain diet & activity.";
 
+  // The fields above are placeholder display values only, used while the
+  // first fetch is in flight. They must NOT be shown to the user as real
+  // data -- these two flags gate the UI so a brand-new account (zero
+  // predictions, zero logged heart-rate entries) shows an honest "no data
+  // yet" state instead of someone else's old numbers.
+  bool _hasPredictionHistory = false;
+  bool _hasHeartRateData = false;
+
   // Raw inputs from the latest prediction for dynamic AI analysis
   Map<String, dynamic> _latestInputs = {};
 
@@ -58,35 +66,54 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Computes a real 7-day average heart rate from readings the user has
-  /// actually entered on the Add Health Data screen (see
-  /// _logHeartRateLocally there). Heart rate isn't part of the CVD risk
-  /// dataset/model, so this average is sourced locally rather than from
-  /// the backend prediction history -- it's for the vitals dashboard only,
-  /// separate from the risk score.
+  /// actually entered on the Add Health Data screen (see _logHeartRate
+  /// there). Heart rate isn't part of the CVD risk dataset/model, so this
+  /// average is sourced from its own Firestore subcollection rather than
+  /// from the backend prediction history -- it's for the vitals dashboard
+  /// only, separate from the risk score.
+  ///
+  /// Stored under the user's own account (not local device storage), so it
+  /// stays correct across server restarts, app reinstalls, and devices --
+  /// and a different account on the same device never sees this account's
+  /// readings or vice versa.
   Future<void> _loadHeartRateAverage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('heart_rate_log');
-    if (raw == null) return; // Keep the sensible default until first entry.
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
 
     try {
-      final List<dynamic> log = jsonDecode(raw) as List<dynamic>;
-      if (log.isEmpty) return;
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('heart_rate_log')
+          .orderBy('createdAt', descending: true)
+          .limit(60)
+          .get();
+
+      if (snapshot.docs.isEmpty) return; // Keep the sensible default until first entry.
 
       final now = DateTime.now();
-      final last7Days = log.where((entry) {
-        final d = DateTime.tryParse(entry['date']?.toString() ?? '');
-        if (d == null) return false;
-        return now.difference(d).inDays <= 7;
+      final last7Days = snapshot.docs.where((doc) {
+        final ts = doc.data()['createdAt'];
+        // A just-written entry's serverTimestamp can still be null for a
+        // moment before the server round-trip resolves it -- treat that as
+        // "recent" rather than filtering it out.
+        if (ts == null || ts is! Timestamp) return true;
+        return now.difference(ts.toDate()).inDays <= 7;
       }).toList();
 
-      final pool = last7Days.isNotEmpty ? last7Days : log.reversed.take(7).toList();
-      final sum = pool.fold<int>(0, (total, entry) => total + ((entry['value'] as num?)?.toInt() ?? 0));
+      final pool = last7Days.isNotEmpty ? last7Days : snapshot.docs.take(7).toList();
+      final sum = pool.fold<int>(0, (total, doc) => total + ((doc.data()['value'] as num?)?.toInt() ?? 0));
       final average = (sum / pool.length).round();
 
       if (!mounted) return;
-      setState(() => _avgHeartRate = average);
-    } catch (_) {
-      // Malformed/legacy log data -- keep the default rather than crash.
+      setState(() {
+        _avgHeartRate = average;
+        _hasHeartRateData = true;
+      });
+    } catch (e) {
+      // Network/permission error, or malformed data -- keep the default
+      // rather than crash.
+      debugPrint("Error loading heart rate average: $e");
     }
   }
 
@@ -215,6 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // risk score, since the model has no heart_rate feature.
             _latestInputs = latestInputs;
             _riskDeltaVsLastCheck = deltaVsLastCheck;
+            _hasPredictionHistory = true;
             _isLoading = false;
           });
           return;
@@ -224,11 +252,19 @@ class _HomeScreenState extends State<HomeScreen> {
       debugPrint("Error loading dashboard data: $e");
     }
 
+    // Reached when the user genuinely has no prediction records yet (or the
+    // fetch failed) -- explicitly mark "no history" rather than silently
+    // keeping the placeholder MODERATE/42% values from a previous account
+    // or from before the first fetch completed.
     if (!mounted) return;
-    setState(() => _isLoading = false);
+    setState(() {
+      _hasPredictionHistory = false;
+      _isLoading = false;
+    });
   }
 
   Color get _riskColor {
+    if (!_hasPredictionHistory) return Colors.grey.shade400;
     switch (_riskTier) {
       case "LOW":
         return const Color(0xFF10B981);
@@ -239,13 +275,21 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Everything below here is what the UI actually renders -- it's always
+  // gated on _hasPredictionHistory, so the raw _avgRiskProb/_riskTier
+  // fields (which still hold placeholder values until the first real
+  // fetch) never leak onto the screen as if they were real data.
+  double get _displayRiskProb => _hasPredictionHistory ? _avgRiskProb : 0.0;
+  String get _displayRiskTier => _hasPredictionHistory ? _riskTier : "NO DATA";
+  String get _displayRiskMessage => _hasPredictionHistory
+      ? _riskMessage
+      : "Add your first health reading to get your cardio risk assessment.";
+
   @override
   Widget build(BuildContext context) {
     const Color primaryNavy = Color(0xFF0F172A);
     const Color primaryBlue = Color(0xFF0082FB);
     const Color surfaceBg = Color(0xFFF8FAFC);
-    final user = FirebaseAuth.instance.currentUser;
-    final displayName = user?.displayName ?? "Ghulam";
 
     return Scaffold(
       backgroundColor: surfaceBg,
@@ -322,18 +366,30 @@ class _HomeScreenState extends State<HomeScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text.rich(
-                              TextSpan(
-                                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-                                children: [
-                                  const TextSpan(text: "Hello, ", style: TextStyle(color: primaryNavy)),
+                            StreamBuilder<UserModel?>(
+                              stream: _userService.currentUserStream,
+                              builder: (context, snapshot) {
+                                // No hardcoded name here -- while the first
+                                // snapshot is loading this shows a generic
+                                // greeting, never a specific person's name,
+                                // so a brand-new account never displays
+                                // someone else's name even for a moment.
+                                final name = snapshot.data?.fullName;
+                                final greetedName = (name != null && name.isNotEmpty) ? name : "there";
+                                return Text.rich(
                                   TextSpan(
-                                    text: displayName,
-                                    style: const TextStyle(color: Color(0xFF0891B2)),
+                                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                                    children: [
+                                      const TextSpan(text: "Hello, ", style: TextStyle(color: primaryNavy)),
+                                      TextSpan(
+                                        text: greetedName,
+                                        style: const TextStyle(color: Color(0xFF0891B2)),
+                                      ),
+                                      const TextSpan(text: " 👋", style: TextStyle(color: primaryNavy)),
+                                    ],
                                   ),
-                                  const TextSpan(text: " 👋", style: TextStyle(color: primaryNavy)),
-                                ],
-                              ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -510,7 +566,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               iconAsset: 'assets/images/heart_rate_icon.png',
                               iconColor: const Color(0xFF22D3EE),
                               label: "Heart Rate",
-                              value: "$_avgHeartRate",
+                              value: _hasHeartRateData ? "$_avgHeartRate" : "--",
                               unit: "BPM (7D avg)",
                             ),
                             Container(width: 1, height: 38, color: Colors.white24),
@@ -519,7 +575,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               iconAsset: 'assets/images/blood_pressure_icon.png',
                               iconColor: const Color(0xFF38BDF8),
                               label: "Blood Pressure",
-                              value: "$_avgApHi/$_avgApLo",
+                              value: _hasPredictionHistory ? "$_avgApHi/$_avgApLo" : "--/--",
                               unit: "mmHg (7D avg)",
                             ),
                             Container(width: 1, height: 38, color: Colors.white24),
@@ -528,8 +584,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               iconAsset: 'assets/images/blood_sugar_icon.png',
                               iconColor: const Color(0xFFA78BFA),
                               label: "Blood Sugar",
-                              value: _avgGlucose == 1 ? "Normal" : "Elevated",
-                              unit: "Level $_avgGlucose",
+                              value: _hasPredictionHistory ? (_avgGlucose == 1 ? "Normal" : "Elevated") : "--",
+                              unit: _hasPredictionHistory ? "Level $_avgGlucose" : "No data yet",
                             ),
                           ],
                         ),
@@ -627,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                               pointers: [
                                 NeedlePointer(
-                                  value: (_avgRiskProb * 100).clamp(0.0, 100.0),
+                                  value: (_displayRiskProb * 100).clamp(0.0, 100.0),
                                   needleColor: primaryNavy,
                                   needleStartWidth: 1.5,
                                   needleEndWidth: 5,
@@ -646,7 +702,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   positionFactor: 0.3,
                                   angle: 90,
                                   widget: Text(
-                                    "${(_avgRiskProb * 100).toInt()}%",
+                                    _hasPredictionHistory ? "${(_avgRiskProb * 100).toInt()}%" : "--",
                                     style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w900,
@@ -668,7 +724,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           runSpacing: 4,
                           children: [
                             Text(
-                              _riskTier,
+                              _displayRiskTier,
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
@@ -676,14 +732,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 letterSpacing: 0.4,
                               ),
                             ),
-                            if (_riskDeltaVsLastCheck != null)
+                            if (_hasPredictionHistory && _riskDeltaVsLastCheck != null)
                               _buildDeltaChip(_riskDeltaVsLastCheck!),
                           ],
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        _riskMessage,
+                        _displayRiskMessage,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11.5,

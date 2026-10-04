@@ -32,9 +32,6 @@ dependencies:
   video_player: ^2.9.2
   image_cropper: ^8.0.0
   syncfusion_flutter_charts: ^32.1.22
-  
-  
-
 
 dev_dependencies:
   

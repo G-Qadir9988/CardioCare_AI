@@ -999,10 +999,10 @@ Column(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
             child: Row(
-              children: const [
+              children: [
                 Icon(Icons.bar_chart_rounded, color: Color(0xFF0F172A), size: 18),
                 SizedBox(width: 8),
                 Text(
@@ -1037,7 +1037,7 @@ Column(
                 axisLine: AxisLine(color: Colors.grey.shade300),
                 labelStyle: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
               ),
-              primaryYAxis: NumericAxis(
+              primaryYAxis: const NumericAxis(
                 minimum: 0,
                 maximum: 3,
                 interval: 1,

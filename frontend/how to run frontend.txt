@@ -2,20 +2,14 @@
                               HOW TO RUN FRONTEND
 ------------------------------------------------------------------------------------------
 
-flutter clean
+1. Open the terminal in the `frontend` directory.
+2. Run `flutter clean`
+3. Run `flutter pub get`
+4. Run `flutter devices`
+5. Run tests using `flutter test`
+6. Start the app in Chrome using `flutter run -d chrome`
 
-flutter pub get
+Alternatively, run `flutter run` to select an available device.
 
-flutter analyze
-
-flutter test
-
-flutter devices
-
-f;utter doctor
-
-flutter run -d chrome
-      or 
-flutter run
 
 ------------------------------------------------------------------------------------------
