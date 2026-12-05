@@ -92,7 +92,7 @@ class TermsConditionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [

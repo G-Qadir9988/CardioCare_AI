@@ -114,7 +114,7 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: BottomFadeScroll(
             fadeColor: surfaceBg,
             child: CustomScrollView(

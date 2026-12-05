@@ -178,7 +178,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     const Color primaryTeal = Color(0xFF0E7490);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7FA),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Container(
           decoration: const BoxDecoration(

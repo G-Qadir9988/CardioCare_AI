@@ -388,7 +388,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const Color primaryNavy = Color(0xFF0F172A);
 
     return Scaffold(
-      backgroundColor: tealHeaderBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
         child: Column(

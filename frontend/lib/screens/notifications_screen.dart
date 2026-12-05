@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'services/alerts_service.dart';
+import 'services/appointments_service.dart';
 import 'services/recommendation_service.dart';
 import 'widgets/bottom_fade_scroll.dart';
 
@@ -62,6 +63,7 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   final AlertsService _alertsService = AlertsService();
   final RecommendationService _recommendationService = RecommendationService();
+  final AppointmentsService _appointmentsService = AppointmentsService();
 
   int _selectedFilter = 0; // 0: All, 1: Critical, 2: Meds, 3: Routine
   bool _isLoading = true;
@@ -132,6 +134,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         isUnread: !acknowledged,
         actionLabel: 'View History',
         actionRoute: '/history',
+      );
+    }).toList();
+  }
+
+  Future<List<_NotificationItem>> _loadAppointmentUpdates() async {
+    final rows = await _appointmentsService.fetchNotifications();
+    final user = FirebaseAuth.instance.currentUser;
+    var isDoctor = false;
+    if (user != null) {
+      final profile = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      isDoctor = (profile.data()?['role'] ?? 'patient') == 'doctor';
+    }
+    return rows.map((row) {
+      final type = (row['type'] ?? '').toString();
+      final patientAction = type == 'history_access_requested';
+      return _NotificationItem(
+        id: (row['id'] ?? '').toString(),
+        source: 'appointment',
+        title: (row['title'] ?? 'Appointment update').toString(),
+        subtitle: (row['body'] ?? '').toString(),
+        time: _formatIsoTime(row['createdAt']?.toString()),
+        tag: patientAction ? 'CONSENT' : 'APPOINTMENT',
+        category: 'schedule',
+        icon: patientAction ? Icons.privacy_tip_outlined : Icons.event_available_outlined,
+        accentColor: const Color(0xFF0E7490),
+        bgColor: const Color(0xFFE6FFFB),
+        isUnread: row['read'] != true,
+        actionLabel: 'Open appointments',
+        actionRoute: isDoctor ? '/doctor_home' : '/my_appointments',
       );
     }).toList();
   }
@@ -249,6 +280,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     List<_NotificationItem> alerts = [];
     List<_NotificationItem> meds = [];
     List<_NotificationItem> routine = [];
+    List<_NotificationItem> appointmentUpdates = [];
     bool alertsFailed = false;
 
     try {
@@ -256,6 +288,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } catch (e) {
       alertsFailed = true;
       debugPrint('Failed to load alerts: $e');
+    }
+
+    try {
+      appointmentUpdates = await _loadAppointmentUpdates();
+    } catch (e) {
+      debugPrint('Failed to load appointment notifications: $e');
     }
 
     try {
@@ -273,7 +311,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     // Newest alerts first, then meds, then the routine card at the bottom.
     // Filter out anything dismissed earlier this session (meds/routine have
     // no backend delete, so this is how we keep them hidden after refresh).
-    final combined = [...alerts, ...meds, ...routine]
+    final combined = [...alerts, ...appointmentUpdates, ...meds, ...routine]
         .where((n) => !_locallyDismissedIds.contains(_dismissKey(n)))
         .toList();
 
@@ -281,7 +319,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     setState(() {
       _notifications = combined;
       _isLoading = false;
-      _hadLoadError = alertsFailed && meds.isEmpty && routine.isEmpty;
+      _hadLoadError = alertsFailed && appointmentUpdates.isEmpty && meds.isEmpty && routine.isEmpty;
     });
   }
 
@@ -312,6 +350,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SnackBar(content: Text("Couldn't reach the server. Try again.")),
           );
         }
+      }
+    } else if (item.source == 'appointment') {
+      try {
+        await _appointmentsService.markNotificationRead(item.id);
+      } catch (_) {
+        if (mounted) setState(() => item.isUnread = true);
       }
     } else {
       _locallyReadIds.add(item.source == 'medication' ? 'med_${item.id}' : item.id);
@@ -351,13 +395,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _markAllAsRead() async {
     final unreadAlerts = _notifications.where((n) => n.source == 'alert' && n.isUnread).toList();
+    final unreadAppointments = _notifications.where((n) => n.source == 'appointment' && n.isUnread).toList();
 
     setState(() {
       for (var n in _notifications) {
         n.isUnread = false;
       }
     });
-    for (var n in _notifications.where((n) => n.source != 'alert')) {
+    for (var n in _notifications.where((n) => n.source != 'alert' && n.source != 'appointment')) {
       _locallyReadIds.add(n.source == 'medication' ? 'med_${n.id}' : n.id);
     }
 
@@ -368,6 +413,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         // Best-effort; a failed ack here just means it'll show unread again
         // next time the screen refreshes.
       }
+    }
+    for (final n in unreadAppointments) {
+      try { await _appointmentsService.markNotificationRead(n.id); } catch (_) {}
     }
 
     if (mounted) {
@@ -491,7 +539,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     const Color surfaceBg = Color(0xFFF8FAFC);
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [

@@ -67,7 +67,7 @@ class _HeartHealthyNutritionScreenState extends State<HeartHealthyNutritionScree
     ];
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: BottomFadeScroll(
             fadeColor: surfaceBg,
             child: CustomScrollView(

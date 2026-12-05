@@ -395,7 +395,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
     return Scaffold(
 
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
 
       body: SafeArea(
 
@@ -1006,7 +1006,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
     return Scaffold(
 
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
 
       body: SafeArea(
 

@@ -2,7 +2,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'consult_doctor_screen.dart';
+import 'add_health_data_screen.dart';
+import 'book_appointment_screen.dart';
 import 'recommendations_screen.dart';
 import 'services/pdf_report_service.dart';
 import 'services/user_service.dart';
@@ -14,6 +15,7 @@ class AiPredictionResultScreen extends StatelessWidget {
   final String? modelUsed;
   final Map<String, dynamic>? inputs;
   final String? subtitle; // <-- Added subtitle parameter
+  final String? predictionId;
 
   const AiPredictionResultScreen({
     super.key,
@@ -22,6 +24,7 @@ class AiPredictionResultScreen extends StatelessWidget {
     this.modelUsed = "Random Forest",
     this.inputs,
     this.subtitle, // <-- Optional header note
+    this.predictionId,
   });
   String get _displayTier {
     switch (riskTier.toUpperCase()) {
@@ -152,6 +155,20 @@ class AiPredictionResultScreen extends StatelessWidget {
 
     return issues;
   }
+
+  // Edit & Recalculate is only offered when this result carries the full set
+  // of inputs (e.g. not the Home "7-day average" view, which has only 3).
+  static const List<String> _requiredInputKeys = [
+    'age_years', 'gender', 'height_cm', 'weight_kg', 'ap_hi', 'ap_lo',
+    'cholesterol', 'gluc', 'smoke', 'alco', 'active',
+  ];
+
+  bool get _canEditInputs =>
+      subtitle == null &&
+      inputs != null &&
+      _requiredInputKeys.every((k) => inputs!.containsKey(k) && inputs![k] != null);
+
+  bool get _shouldRecommendDoctor => riskTier.toUpperCase() == 'MODERATE' || riskTier.toUpperCase() == 'HIGH';
 
   String get _dynamicRecommendation {
     switch (riskTier.toUpperCase()) {
@@ -442,7 +459,7 @@ class AiPredictionResultScreen extends StatelessWidget {
     final scorePercent = (confidenceScore * 100).toInt();
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -680,22 +697,63 @@ Column(
                               children: [
                                 const Icon(Icons.fact_check_rounded, color: primaryNavy, size: 18),
                                 const SizedBox(width: 8),
-                                Text(
-                                  subtitle != null ? 'Your 7-Day Average Inputs' : 'Your Health Inputs',
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: primaryNavy,
-                                    letterSpacing: -0.2,
+                                Expanded(
+                                  child: Text(
+                                    subtitle != null ? 'Your 7-Day Average Inputs' : 'Your Health Inputs',
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: primaryNavy,
+                                      letterSpacing: -0.2,
+                                    ),
                                   ),
                                 ),
+                                if (_canEditInputs)
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => AddHealthDataScreen(
+                                            initialInputs: Map<String, dynamic>.from(inputs!),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: primaryBlue.withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: primaryBlue.withValues(alpha: 0.25)),
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(Icons.edit_rounded, size: 13, color: primaryBlue),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            'Edit',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: primaryBlue,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 4),
                             Text(
                               subtitle != null
                                   ? 'Averaged over your last 7 days of entries \u2014 used to calculate this result.'
-                                  : 'The exact values used to calculate this result.',
+                                  : (_canEditInputs
+                                      ? 'The exact values used to calculate this result. Tap Edit to try different values.'
+                                      : 'The exact values used to calculate this result.'),
                               style: TextStyle(fontSize: 11.5, color: Colors.grey.shade500),
                             ),
                             const SizedBox(height: 14),
@@ -931,7 +989,7 @@ Column(
 
                     const SizedBox(height: 12),
 
-                    SizedBox(
+                    if (_shouldRecommendDoctor) SizedBox(
                       width: double.infinity,
                       height: 50,
                       child: OutlinedButton(
@@ -939,7 +997,9 @@ Column(
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const ConsultDoctorScreen(),
+                              builder: (context) => BookAppointmentScreen(
+                                attachedPredictionId: predictionId,
+                              ),
                             ),
                           );
                         },
@@ -999,10 +1059,10 @@ Column(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
             child: Row(
-              children: const [
+              children: [
                 Icon(Icons.bar_chart_rounded, color: Color(0xFF0F172A), size: 18),
                 SizedBox(width: 8),
                 Text(
@@ -1037,7 +1097,7 @@ Column(
                 axisLine: AxisLine(color: Colors.grey.shade300),
                 labelStyle: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
               ),
-              primaryYAxis: NumericAxis(
+              primaryYAxis: const NumericAxis(
                 minimum: 0,
                 maximum: 3,
                 interval: 1,
