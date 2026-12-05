@@ -6,13 +6,21 @@ import 'services/push_notification_service.dart';
 import 'widgets/bottom_fade_scroll.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// Which portal this login form is for: 'patient' (default -- the
+  /// existing login + sign-up flow) or 'doctor' (sign-in only, no sign-up).
+  /// The role picker screen opens '/login' for patients and
+  /// '/doctor_login' for doctors; both use this same screen.
+  final String role;
+
+  const LoginScreen({super.key, this.role = 'patient'});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+  bool get _isDoctor => widget.role == 'doctor';
+
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -84,15 +92,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       }
 
       if (mounted) {
-        // Register this device for push notifications now that we have a
-        // logged-in user (High CVD risk alerts push here -- see
-        // modules/prediction/routes.py on the backend).
-        PushNotificationService.instance.syncTokenWithBackend();
-
-        // Role-based routing: look up the logged-in user's role in
-        // Firestore and send doctors to the Doctor Portal, everyone else
-        // (patients, or older accounts with no role field yet) to /home.
+        // Look up the logged-in user's role in Firestore. Older accounts
+        // with no role field yet are treated as patients.
         String role = 'patient';
+        bool roleLookupFailed = false;
         try {
           final userDoc = await FirebaseFirestore.instance
               .collection('users')
@@ -100,16 +103,47 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               .get();
           role = (userDoc.data()?['role'] as String?) ?? 'patient';
         } catch (_) {
-          // If the role lookup fails for any reason, fall back to the
-          // normal patient home rather than blocking login entirely.
+          roleLookupFailed = true;
         }
+
+        // The portal the person picked on the role screen must match the
+        // account type, otherwise sign them straight back out with a clear
+        // message instead of dropping them into the wrong portal.
+        // (This is a UX guard -- real data protection is enforced by the
+        // backend and Firestore rules, not by this client-side check.)
+        String? mismatchMessage;
+        if (_isDoctor && roleLookupFailed) {
+          mismatchMessage = "Couldn't verify your account type. Check your connection and try again.";
+        } else if (_isDoctor && role != 'doctor') {
+          mismatchMessage = "This account is not registered as a doctor. Please use Patient login.";
+        } else if (!_isDoctor && role == 'doctor') {
+          mismatchMessage = "This is a doctor account. Please use Doctor login.";
+        }
+
+        if (mismatchMessage != null) {
+          await FirebaseAuth.instance.signOut();
+          if (!mounted) return;
+          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFFEF4444),
+              content: Text(mismatchMessage),
+            ),
+          );
+          return;
+        }
+
+        // Register this device for push notifications now that the login
+        // is confirmed for the right portal (High CVD risk alerts push
+        // here -- see modules/prediction/routes.py on the backend).
+        PushNotificationService.instance.syncTokenWithBackend();
 
         setState(() => _isLoading = false);
 
         if (mounted) {
           Navigator.pushReplacementNamed(
             context,
-            role == 'doctor' ? '/doctor_home' : '/home',
+            _isDoctor ? '/doctor_home' : '/home',
           );
         }
       }
@@ -311,8 +345,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     const Color surfaceBg = Color(0xFFF8FAFC);
 
     return Scaffold(
-      backgroundColor: surfaceBg,
-      body: SafeArea(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFEAF6FF), Color(0xFFF7FCFF), Color(0xFFE7FAF8)],
+          ),
+        ),
+        child: CustomPaint(
+          painter: _LoginBackdropPainter(),
+          child: SafeArea(
         child: Center(
           child: BottomFadeScroll(
             fadeColor: surfaceBg,
@@ -325,6 +369,30 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // Back to the "Login as Doctor / Patient" picker.
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.pushReplacementNamed(context, '/role_select'),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(50, 30),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Colors.blueGrey.shade600),
+                      label: Text(
+                        'Change role',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.blueGrey.shade600,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
                   // -------------------------------------------------------------
                   // 1. LOCAL LOGO IMAGE (With Ambient Glow & Pulse)
                   // -------------------------------------------------------------
@@ -371,18 +439,47 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   // -------------------------------------------------------------
                   // 2. HEADER TYPOGRAPHY
                   // -------------------------------------------------------------
-                  const Text(
-                    'Welcome Back',
-                    style: TextStyle(
+                  Text(
+                    _isDoctor ? 'Doctor Login' : 'Patient Login',
+                    style: const TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: primaryNavy,
                       letterSpacing: -0.4,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: (_isDoctor ? const Color(0xFF0E7490) : primaryBlue).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _isDoctor ? Icons.medical_services_rounded : Icons.person_rounded,
+                          size: 13,
+                          color: _isDoctor ? const Color(0xFF0E7490) : primaryBlue,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          _isDoctor ? 'Doctor Portal' : 'Patient Portal',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: _isDoctor ? const Color(0xFF0E7490) : primaryBlue,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Text(
-                    'Log in to access your CardioCare AI portal',
+                    _isDoctor
+                        ? 'Sign in to view your patients and appointments'
+                        : 'Sign in to track your health and view your AI risk insights',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -540,8 +637,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     width: double.infinity,
                     height: 52,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF00C853), Color(0xFF0091EA)],
+                      gradient: LinearGradient(
+                        colors: _isDoctor
+                            ? const [Color(0xFF0DB6AD), Color(0xFF078F91)]
+                            : const [Color(0xFF168BFF), Color(0xFF0866DB)],
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       ),
@@ -587,31 +686,41 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   // -------------------------------------------------------------
                   // 7. SIGN UP FOOTER
                   // -------------------------------------------------------------
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.blueGrey.shade600,
-                        ),
+                  if (_isDoctor)
+                    Text(
+                      'Doctor accounts are created by the administrator.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey.shade500,
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushNamed(context, '/signup');
-                        },
-                        child: const Text(
-                          'Sign Up',
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Don't have an account? ",
                           style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: primaryBlue,
+                            fontSize: 13,
+                            color: Colors.blueGrey.shade600,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(context, '/signup');
+                          },
+                          child: const Text(
+                            'Sign Up',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: primaryBlue,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
 
                   const SizedBox(height: 12),
                 ],
@@ -621,6 +730,65 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           ),
         ),
       ),
+        ),
+      ),
     );
   }
+}
+
+class _LoginBackdropPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+
+    final top = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width * 0.68, 0)
+      ..cubicTo(size.width * 0.81, size.height * 0.03,
+          size.width * 0.92, size.height * 0.075, size.width, size.height * 0.11)
+      ..lineTo(size.width, 0)
+      ..close();
+    paint.color = const Color(0x3371C7F4);
+    canvas.drawPath(top, paint);
+
+    final leftTeal = Path()
+      ..moveTo(0, size.height * 0.73)
+      ..cubicTo(size.width * 0.16, size.height * 0.76,
+          size.width * 0.15, size.height * 0.87, 0, size.height * 0.90)
+      ..close();
+    paint.color = const Color(0x3355D9CF);
+    canvas.drawPath(leftTeal, paint);
+
+    final bottomLeft = Path()
+      ..moveTo(0, size.height * 0.92)
+      ..cubicTo(size.width * 0.2, size.height * 0.87,
+          size.width * 0.35, size.height * 0.98, size.width * 0.58, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    paint.color = const Color(0x665CB7F2);
+    canvas.drawPath(bottomLeft, paint);
+
+    final bottomRight = Path()
+      ..moveTo(size.width * 0.47, size.height)
+      ..cubicTo(size.width * 0.7, size.height * 0.96,
+          size.width * 0.84, size.height * 0.91, size.width, size.height * 0.92)
+      ..lineTo(size.width, size.height)
+      ..close();
+    paint.color = const Color(0x554AE2D1);
+    canvas.drawPath(bottomRight, paint);
+
+    final glow = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0x44A9ECF2), Color(0x00A9ECF2)],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.55, size.height * 0.34),
+          radius: size.width * 0.8,
+        ),
+      );
+    canvas.drawRect(Offset.zero & size, glow);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

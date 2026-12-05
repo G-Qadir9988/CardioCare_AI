@@ -52,7 +52,7 @@ class _EducationScreenState extends State<EducationScreen> {
     const Color surfaceBg = Color(0xFFF8FAFC);
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: BottomFadeScroll(
           fadeColor: surfaceBg,

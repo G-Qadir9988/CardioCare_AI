@@ -19,6 +19,7 @@ dependencies:
   cloud_firestore: ^6.8.0
   firebase_storage: ^13.0.0
   image_picker: ^1.1.2
+  file_picker: ^8.1.2
   geolocator: 14.0.2
   http: ^1.2.2
   flutter_markdown_plus: ^1.0.3
@@ -108,3 +109,5 @@ flutter:
     - assets/animations/
     - assets/videos/
     - assets/images/cpr_offline_thumb.jpg
+    - assets/images/patient_icon.png
+    - assets/images/doctor_icon.png

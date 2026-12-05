@@ -158,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     const Color primaryBlue = Color(0xFF0082FB);
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: BottomFadeScroll(
         fadeColor: surfaceBg,
         child: SingleChildScrollView(

@@ -146,7 +146,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     const Color primaryTeal = Color(0xFF00A3B5);
 
     return Scaffold(
-      backgroundColor: tealHeaderBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [

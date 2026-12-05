@@ -273,7 +273,7 @@ class _ConsultDoctorScreenState extends State<ConsultDoctorScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [

@@ -25,6 +25,10 @@ import 'screens/help_support_screen.dart';
 import 'screens/about_us_screen.dart';
 import 'screens/terms_conditions_screen.dart';
 import 'screens/doctor_home_screen.dart';
+import 'screens/book_appointment_screen.dart';
+import 'screens/my_appointments_screen.dart';
+import 'screens/role_select_screen.dart';
+import 'screens/widgets/cardio_care_theme.dart';
 
 /// Global navigator key so PushNotificationService can navigate to the
 /// Notifications screen from a tapped push, even without a BuildContext
@@ -57,13 +61,26 @@ class CardioCareApp extends StatelessWidget {
       title: 'CardioCare AI',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
-      theme: ThemeData(
-        fontFamily: 'Roboto',
-        useMaterial3: true,
+      theme: CardioCareTheme.light,
+      navigatorObservers: [cardioCareRouteObserver],
+      builder: (context, child) => Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: ValueListenableBuilder<int>(
+              valueListenable: cardioCarePattern,
+              builder: (context, pattern, _) =>
+                  CardioCarePatternBackground(pattern: pattern),
+            ),
+          ),
+          if (child != null) child,
+        ],
       ),
       home: const SplashScreen(),
       routes: {
-        '/login': (context) => const LoginScreen(),
+        '/role_select': (context) => const RoleSelectScreen(),
+        '/login': (context) => const LoginScreen(role: 'patient'),
+        '/doctor_login': (context) => const LoginScreen(role: 'doctor'),
         '/signup': (context) => const SignupScreen(),
         '/home': (context) => const HomeScreen(),
         '/history': (context) => const HistoryScreen(),
@@ -73,7 +90,7 @@ class CardioCareApp extends StatelessWidget {
         '/notifications': (context) => const NotificationsScreen(),
         '/add_data': (context) => const AddHealthDataScreen(),
         '/add_health_data': (context) => const AddHealthDataScreen(), // Alias
-        '/ai_prediction': (context) => const AiPredictionResultScreen(),
+        '/ai_prediction': (context) => const AddHealthDataScreen(),
         '/recommendations': (context) => const RecommendationsScreen(),
         '/medications': (context) => const MedicationsScreen(),
         '/personal_info': (context) => const PersonalInformationScreen(),
@@ -84,6 +101,8 @@ class CardioCareApp extends StatelessWidget {
         '/about_us': (context) => const AboutUsScreen(),
         '/terms_conditions': (context) => const TermsConditionsScreen(),
         '/doctor_home': (context) => const DoctorHomeScreen(),
+        '/book_appointment': (context) => const BookAppointmentScreen(),
+        '/my_appointments': (context) => const MyAppointmentsScreen(),
       },
     );
   }

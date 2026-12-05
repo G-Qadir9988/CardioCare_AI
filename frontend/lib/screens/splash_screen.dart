@@ -51,7 +51,7 @@ class SplashScreen extends StatelessWidget {
                   // Get Started Button
                   ElevatedButton(
                     onPressed: () {
-                      Navigator.pushReplacementNamed(context, '/login');
+                      Navigator.pushReplacementNamed(context, '/role_select');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF00E5FF),
