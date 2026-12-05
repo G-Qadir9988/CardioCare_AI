@@ -19,6 +19,17 @@ COLLECTION_USERS = "users"
 COLLECTION_HEALTH_DATA = "health_data"
 COLLECTION_PREDICTIONS = "predictions"
 COLLECTION_ALERTS = "alerts"
+COLLECTION_APPOINTMENTS = "appointments"
+COLLECTION_APPOINTMENT_SLOTS = "appointment_slots"
+COLLECTION_NOTIFICATIONS = "notifications"
+COLLECTION_HISTORY_ACCESS = "history_access_requests"
+
+# Appointment policy (local clinic time: Asia/Karachi).
+APPOINTMENT_TIMEZONE = "Asia/Karachi"
+APPOINTMENT_WORKDAYS = (0, 1, 2, 3, 4, 5)  # Monday through Saturday
+APPOINTMENT_WINDOWS = ((10, 14), (16, 19))  # [start, end), 30-minute slots
+APPOINTMENT_SLOT_MINUTES = 30
+APPOINTMENT_BOOKING_DAYS = 14
 
 # ===== Risk thresholds (must match 09_Real_Life_Prediction.ipynb) =====
 RISK_LOW_THRESHOLD = 0.33

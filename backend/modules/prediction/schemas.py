@@ -6,6 +6,7 @@ to the notebook's predict_cvd_risk() function.
 """
 
 from pydantic import BaseModel, Field
+from typing import Optional
 
 
 class PatientRecord(BaseModel):
@@ -36,6 +37,7 @@ class PredictionResult(BaseModel):
     risk_band: str
     predicted_class: int
     model_used: str
+    prediction_id: Optional[str] = None
 
     model_config = {
         "protected_namespaces": ()

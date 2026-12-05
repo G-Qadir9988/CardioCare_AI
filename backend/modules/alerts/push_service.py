@@ -23,6 +23,29 @@ def _get_fcm_token(uid: str) -> Optional[str]:
     return doc.to_dict().get("fcm_token")
 
 
+def send_user_push(uid: str, title: str, body: str, data: dict[str, str]) -> None:
+    """Best-effort generic push used for appointment and consent updates."""
+    token = _get_fcm_token(uid)
+    if not token:
+        return
+    message = messaging.Message(
+        notification=messaging.Notification(title=title, body=body),
+        data={str(key): str(value) for key, value in data.items()},
+        token=token,
+        android=messaging.AndroidConfig(
+            priority="high",
+            notification=messaging.AndroidNotification(channel_id="cardiocare_alerts"),
+        ),
+        apns=messaging.APNSConfig(payload=messaging.APNSPayload(aps=messaging.Aps(sound="default"))),
+    )
+    try:
+        messaging.send(message)
+    except messaging.UnregisteredError:
+        db.collection(COLLECTION_USERS).document(uid).update({"fcm_token": None})
+    except Exception as exc:
+        logger.warning("Push notification failed for uid=%s: %s", uid, exc)
+
+
 def send_high_risk_push(uid: str, cvd_probability: float) -> None:
     """
     Best-effort push notification for a High CVD risk result.

@@ -1,223 +1,258 @@
---------------------------------------------------------------------------------------------------------------------
-                                                          HOW TO RUN BACKEND
---------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------
+                                                              HOW TO RUN BACKEND
+------------------------------------------------------------------------------------------------------------------------------------
 
-1. Prerequisites
+------------------------------------------------------------------------------------------------------------------------------------
+                                                firebase setup
+------------------------------------------------------------------------------------------------------------------------------------
 
-Before running the backend, make sure you have:
 
-* Python 3.13 installed
-* Git installed
-* Backend folder available
-* Firebase project configured
-* Gemini API key available
-* Required project files available
+1) download .json file from firebase 
+2) then rename this file to "serviceAccountKey.json"
 
---------------------------------------------------------------------------------------------------------------------
-                                                     2. FIREBASE SETUP
---------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------
+                                            gemini api key setup
+------------------------------------------------------------------------------------------------------------------------------------
 
-Step 1: Download Firebase Service Account File
+1) generate your gemini api key
+2) then add this key in backend/.env
 
-1. Open your Firebase project.
-2. Go to Project Settings.
-3. Open the Service Accounts section.
-4. Generate/download the Firebase Admin SDK service account JSON file.
-5. Rename the downloaded file to:
+------------------------------------------------------------------------------------------------------------------------------------
+                                    packages to be installed in backend folder
+------------------------------------------------------------------------------------------------------------------------------------ 
 
-serviceAccountKey.json
-
-6. Place the file inside the `backend` folder.
-
-IMPORTANT:
-Do not upload `serviceAccountKey.json` to GitHub.
-
---------------------------------------------------------------------------------------------------------------------
-                                                     3. GEMINI API KEY SETUP
---------------------------------------------------------------------------------------------------------------------
-
-Step 1: Generate Gemini API Key
-Generate your Gemini API key from your Google AI/Gemini API configuration.
-
-Step 2: Add the Key to `.env`
-Create/open the `.env` file inside the `backend` folder and add:
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-
-IMPORTANT:
-
-* Never hard-code the API key directly into Python files.
-* Never commit `.env` to GitHub.
-* Never share your API key publicly.
-
---------------------------------------------------------------------------------------------------------------------
-                                               4. GO TO BACKEND FOLDER
---------------------------------------------------------------------------------------------------------------------
-
-From the CardioCare_AI root directory:
-cd backend
-
-You should now be inside:
-CardioCare_AI\backend
-
---------------------------------------------------------------------------------------------------------------------
-                                               5. CREATE VIRTUAL ENVIRONMENT
---------------------------------------------------------------------------------------------------------------------
-
-Create a Python virtual environment:
-
-python -m venv .venv
-      OR
-py -m venv .venv
-
---------------------------------------------------------------------------------------------------------------------
-                                               6. ACTIVATE VIRTUAL ENVIRONMENT
---------------------------------------------------------------------------------------------------------------------
-
-For Windows PowerShell:
-..venv\Scripts\Activate.ps1
-
-After activation, you should see:
-(.venv)
-
---------------------------------------------------------------------------------------------------------------------
-                                               7. INSTALL DEPENDENCIES
---------------------------------------------------------------------------------------------------------------------
-
-Upgrade pip:
-
-python -m pip install --upgrade pip
-
-Install all required packages:
-
-pip install -r requirements.txt
-
-If additional packages are required, install them using:
-
+# install gemini packages
 pip install google-generativeai
 
+
+# for version update
 pip install protobuf==5.29.6 google-cloud-firestore google-generativeai
 
+# google-genai
 pip install -U google-genai
 
+# install lightgbm
 pip install lightgbm
 
---------------------------------------------------------------------------------------------------------------------
-                                               8. RUN THE BACKEND
---------------------------------------------------------------------------------------------------------------------
 
-Make sure you are inside the `backend` folder and the virtual environment is activated.
+------------------------------------------------------------------------------------------------------------------------------------
+                                           For running backend
+------------------------------------------------------------------------------------------------------------------------------------
 
-Run:
-uvicorn main:app --reload
-
-The backend should start at:
-http://127.0.0.1:8000
-
-Swagger API documentation is available at:
-http://127.0.0.1:8000/docs
+# 1. Goto Backend folder 
+cd backend  
 
 
---------------------------------------------------------------------------------------------------------------------
-                                         9. VERIFY BACKEND IS RUNNING
---------------------------------------------------------------------------------------------------------------------
+# 2. Create Virtual environment banao 
+python -m venv .venv       or          py -m venv .venv
 
-Open the following URL in your browser:
-http://127.0.0.1:8000
+# 3. Activate 
+.\.venv\Scripts\Activate.ps1
 
-If the backend is running correctly, the API should respond.
-
-Then open:
-http://127.0.0.1:8000/docs
-
-The Swagger UI should appear.
-
---------------------------------------------------------------------------------------------------------------------
-                                  10. PYTHON VERSION CONFLICT
---------------------------------------------------------------------------------------------------------------------
-
-If the project requires Python 3.13 and your virtual environment was created using
-another Python version, recreate the virtual environment.
-
-Step 1: Go to backend
-cd backend
-
-Step 2: Deactivate the current environment
-deactivate
-
-Step 3: Remove the old virtual environment
-Remove-Item -Recurse -Force .venv
-
-Step 4: Create a Python 3.13 virtual environment
-py -3.13 -m venv .venv
-
-Step 5: Verify Python version
-..venv\Scripts\python.exe --version
-
-Expected:
-Python 3.13.x
-
-Step 6: Activate the environment
-..venv\Scripts\Activate.ps1
-
-Step 7: Install dependencies
-python -m pip install --upgrade pip
+# 4. Install Dependencies 
 pip install -r requirements.txt
 
-If required:
+# 5. Run Server 
+uvicorn main:app           or          uvicorn main:app --reload
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+for new pdf report AI read intall requerements
+------------------------------------------------------------------------------------------------------------------------------------
+
+Run karne ke steps:
+
+a] Backend folder mein pip install -r requirements.txt chalayein, phir server restart karein.
+b] Flutter mein flutter pub get chalayein. report_service.dart ko lib/services/ mein rakhein. Wo ../api_config.dart import karti hai, to api_config.dart lib/ mein honi chahiye.
+c] Android ke liye camera permission AndroidManifest mein honi chahiye; iOS ke liye Info.plist mein camera aur photo library ki descriptions chahiyen.
+------------------------------------------------------------------------------------------------------------------------------------
+                                          for python version conflict from 3.14 to 3.13
+------------------------------------------------------------------------------------------------------------------------------------
+
+# 1. Goto to backend folder
+cd D:\CardioCare_AI_Advance\backend
+
+# 2. remove old (wrong, 3.14 version) venv remove
+deactivate
+Remove-Item -Recurse -Force .venv
+
+# 3. create SPECIFICALLY with 3.13
+py -3.13 -m venv .venv
+
+# 4. Confirm now
+.\.venv\Scripts\python.exe --version
+
+# 5. activate virtual environment
+.\.venv\Scripts\Activate.ps1
+
+
+# 6. Install Dependencies
 pip install python-dotenv google-generativeai
+pip install google-genai
+pip install -r requirements.txt 
+pip install lightgbm
 
-Step 8: Run backend
+# 7. Run Server
+uvicorn main:app --reload
+or python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+------------------------------------------------------------------------------------------------------------------------------------
+                                                simple run :
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+#1 go to backend folder
+cd D:\CardioCare_AI_Advance\backend
+#2 run
+.\.venv\Scripts\Activate.ps1
+#3 run
 uvicorn main:app --reload
 
---------------------------------------------------------------------------------------------------------------------
-                                                   11. SIMPLE RUN
---------------------------------------------------------------------------------------------------------------------
-
-For future use, after the backend environment has already been created:
-
-Step 1: Go to backend
-cd backend
-
-Step 2: Activate virtual environment
-..venv\Scripts\Activate.ps1
-
-Step 3: Start server
-uvicorn main:app --reload
-
---------------------------------------------------------------------------------------------------------------------
-                                              12. STOP THE SERVER
---------------------------------------------------------------------------------------------------------------------
-
-If the backend is running in the current terminal:
-
-Press:
-
-CTRL + C
-
-This stops the Uvicorn server.
-
---------------------------------------------------------------------------------------------------------------------
-                                         13. CHECK PORT 8000
---------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------
+                                         For Testing
+------------------------------------------------------------------------------------------------------------------------------------
 
 
-To find the process using port 8000:
+# 1. Test It — Swagger UI
+http://127.0.0.1:8000/docs
 
+
+
+# 2. // command to generate token from terminal
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$authHeader = "Bearer " + $response.idToken
+Set-Clipboard -Value $authHeader
+Write-Host "Copied to clipboard:"
+Write-Host $authHeader
+
+
+
+
+
+
+
+
+or
+
+
+
+
+
+
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$authHeader = "Bearer " + $response.idToken
+Set-Clipboard -Value $authHeader
+Write-Host $authHeader
+
+
+
+
+
+
+
+// for testing sample
+
+{
+  "age_years": 55,
+  "gender": 2,
+  "height_cm": 175,
+  "weight_kg": 90,
+  "ap_hi": 150,
+  "ap_lo": 95,
+  "cholesterol": 3,
+  "gluc": 2,
+  "smoke": 1,
+  "alco": 0,
+  "active": 0
+}
+
+
+
+# 3. testing using terminal instead of swagger local host 
+
+$body = @{
+    email = "test@example.com"
+    password = "test123456"
+    returnSecureToken = $true
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDTLB1BSO4kWabuVG8PZBe-rxrXFZ8dXBc" -Method Post -ContentType "application/json" -Body $body
+
+$token = $response.idToken
+
+$predictBody = @{
+    age_years = 55
+    gender = 2
+    height_cm = 175
+    weight_kg = 90
+    ap_hi = 150
+    ap_lo = 95
+    cholesterol = 3
+    gluc = 2
+    smoke = 1
+    alco = 0
+    active = 0
+} | ConvertTo-Json
+
+$headers = @{
+    "Authorization" = "Bearer $token"
+}
+
+try {
+    $predictResponse = Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method Post -ContentType "application/json" -Headers $headers -Body $predictBody
+    Write-Host "SUCCESS:"
+    $predictResponse | ConvertTo-Json
+} catch {
+    Write-Host "ERROR OCCURRED:"
+    $errorResponse = $_.Exception.Response.GetResponseStream()
+    $reader = New-Object System.IO.StreamReader($errorResponse)
+    Write-Host $reader.ReadToEnd()
+}
+
+
+
+
+
+or
+
+
+
+
+python -c "from modules.prediction.model_loader import predictor; print(predictor.predict({'age_years': 55, 'gender': 2, 'height_cm': 175, 'weight_kg': 90, 'ap_hi': 150, 'ap_lo': 95, 'cholesterol': 3, 'gluc': 2, 'smoke': 1, 'alco': 0, 'active': 0}))"
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+# To find the Process ID (PID) of whatever is currently running on port 8000
 netstat -ano | findstr :8000
 
-The command displays the Process ID (PID) using port 8000.
 
---------------------------------------------------------------------------------------------------------------------
-                                         14. TERMINATE PYTHON PROCESS
---------------------------------------------------------------------------------------------------------------------
-
-If a Python process is blocking the backend port, you can terminate it using:
-
+# To forcefully terminate all running Python processes in the background
 taskkill /F /IM python.exe
 
-WARNING:
-This terminates all currently running Python processes.
 
---------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------
+
 
 

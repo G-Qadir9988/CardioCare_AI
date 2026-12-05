@@ -28,6 +28,7 @@ SYSTEM_INSTRUCTION = (
     "projects, answer using ONLY this information (do not invent extra details):\n"
     "- App name: CardioCare AI\n"
     "- Developed by: Ghulam Qadir and Noor Malik\n"
+    "- IOT Funded by: Abdul Raffey\n"
     "- Institute: Air University, Islamabad (E-9 Campus)\n"
     "- Degree: Bachelor of Science in Information Technology (BS IT)\n"
     "- Context: Completed as their Final Year Project (FYP)\n"
