@@ -1,0 +1,63 @@
+CARDIOCARE AI — ACCOUNT-BASED ESP32 SENSOR PAIRING
+
+This demo lets any signed-in patient account pair the configured ESP32. The app
+creates a short pairing request; pressing BOOT on the running ESP32 confirms it.
+The backend gets the account UID from Firebase Authentication and stores future
+readings under the account currently paired to the device.
+
+FILES INCLUDED
+- hardware/CardioCareSensor.ino — MAX30102 sketch with BOOT pairing confirmation
+- backend/modules/health_data/routes.py — authenticated pairing and device routes
+- frontend/lib/screens/add_health_data_screen.dart — pairing and sensor-reading UI
+- frontend/lib/screens/services/health_data_service.dart — authenticated pairing API
+- frontend/lib/screens/home_screen.dart — HR/SpO2 dashboard values
+
+SETUP
+1. Replace backend/modules/health_data/routes.py with the included route file.
+2. In backend/.env, set the device key and device ID. Do not set a patient UID:
+   CARDIOCARE_IOT_DEVICE_KEY=YOUR_LONG_RANDOM_DEMO_KEY
+   CARDIOCARE_IOT_DEVICE_ID=CCAI_MAX30102_ESP32_01
+   Remove the old CARDIOCARE_IOT_PATIENT_UID line if present.
+3. Start FastAPI from the backend folder:
+   uvicorn main:app --host 0.0.0.0 --port 8000
+4. Run ipconfig and find the PC's Wi-Fi IPv4 address (for example 192.168.1.10).
+5. In hardware/CardioCareSensor.ino, set WIFI_SSID, WIFI_PASSWORD, API_URL,
+   PAIRING_CONFIRM_URL, and DEVICE_KEY. Both URLs must use the same PC IPv4:
+   API_URL = http://YOUR_PC_IPV4:8000/health-data/device
+   PAIRING_CONFIRM_URL = http://YOUR_PC_IPV4:8000/health-data/device/pairing/confirm
+   DEVICE_KEY must match CARDIOCARE_IOT_DEVICE_KEY. DEVICE_ID in the sketch must
+   exactly match CARDIOCARE_IOT_DEVICE_ID in backend/.env.
+6. Set Flutter's ApiConfig.baseUrl to the same PC IPv4 address, then upload the
+   sketch to the ESP32. Keep the phone, ESP32, and PC on the same trusted Wi-Fi
+   network. Open Serial Monitor at 115200 baud.
+7. In the Flutter app, sign in with any patient account and open Add Health Data
+   > Sensor Stream > Connect Sensor.
+8. While the pairing message is visible, press BOOT once on the ESP32 after it
+   has fully started. Do not hold BOOT while pressing EN/reset; that can put a
+   typical ESP32 DevKit into flashing mode.
+9. The app should show Sensor connected. Keep a finger on MAX30102; after five
+   valid readings the ESP32 uploads the stable median, then uploads at most once
+   every 30 seconds. The paired account's Home screen/history shows its readings.
+
+ACCOUNT BEHAVIOR
+- One physical sensor can be paired to one account at a time.
+- Pressing BOOT during another signed-in account's active pairing request moves
+  future readings to that account. Existing history remains with its old owner.
+- The app's Disconnect Sensor button removes the current account's binding.
+- The app account UID is never entered by the user or sent by the ESP32.
+- Pairing requests expire after 120 seconds and only one can be active at once.
+
+TROUBLESHOOTING
+- HTTP -1 / connection error: check API URLs, PC IPv4, Wi-Fi, Windows Firewall,
+  and that FastAPI is running with --host 0.0.0.0.
+- HTTP 401: DEVICE_KEY in the sketch does not match backend/.env.
+- HTTP 403: DEVICE_ID in the sketch does not match backend/.env.
+- HTTP 409: no active app pairing request, or the device is not paired. Start
+  pairing from the app before pressing BOOT.
+- HTTP 410: pairing request expired; tap Connect Sensor again and press BOOT.
+- HTTP 422: reading values are outside the allowed HR/SpO2 range.
+- If BOOT held during reset caused flashing mode, release it and press EN/reset
+  normally to restart the board.
+
+This classroom setup uses HTTP on a private local Wi-Fi network. Do not expose
+the device endpoint to the public internet or reuse the demo key in production.

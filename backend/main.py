@@ -52,6 +52,9 @@ from modules.alerts.routes import router as alerts_router
 from modules.history.routes import router as history_router
 from modules.chat.routes import router as chat_router
 from modules.recommendations.routes import router as recommendations_router
+from modules.reports.routes import router as reports_router
+from modules.appointments.routes import router as appointments_router
+from modules.notifications.routes import router as notifications_router
 
 app.include_router(auth_router)
 app.include_router(health_data_router)
@@ -60,6 +63,9 @@ app.include_router(alerts_router)
 app.include_router(history_router)
 app.include_router(chat_router)
 app.include_router(recommendations_router)
+app.include_router(reports_router)
+app.include_router(appointments_router)
+app.include_router(notifications_router)
 
 
 @app.get("/")

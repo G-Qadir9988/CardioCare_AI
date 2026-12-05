@@ -61,7 +61,8 @@ def predict_risk(record: PatientRecord, user: dict = Depends(get_current_user)):
             "user_id": uid,             # Redundant alias for multi-service support
             "created_at": iso_now,
         }
-        db.collection(COLLECTION_PREDICTIONS).add(doc_data)
+        _, prediction_ref = db.collection(COLLECTION_PREDICTIONS).add(doc_data)
+        result["prediction_id"] = prediction_ref.id
         logger.info("Prediction successfully saved to Firestore for uid=%s", uid)
     except Exception as ex:
         # Non-blocking log to ensure user still receives their immediate prediction result

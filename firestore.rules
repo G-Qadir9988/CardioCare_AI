@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(userId) { return signedIn() && request.auth.uid == userId; }
+
+    // A user can maintain only their own profile. The account role is
+    // provisioned by the trusted admin/backend and cannot be self-promoted.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && (!('role' in request.resource.data) || request.resource.data.role == 'patient');
+      allow update: if isOwner(userId)
+        && request.resource.data.get('role', resource.data.get('role', 'patient'))
+           == resource.data.get('role', 'patient');
+      allow delete: if isOwner(userId);
+
+      // Private patient-owned app data. Doctors access these only through
+      // FastAPI after appointment and consent checks.
+      match /medications/{documentId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /medication_logs/{documentId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /heart_rate_log/{documentId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Health records, predictions, appointment slots, appointments, consent
+    // requests, alerts, and in-app notifications are server-only. Firebase
+    // Admin SDK calls from FastAPI bypass client rules; API routes enforce UID.
+    match /health_data/{documentId} { allow read, write: if false; }
+    match /predictions/{documentId} { allow read, write: if false; }
+    match /alerts/{documentId} { allow read, write: if false; }
+    match /appointments/{documentId} { allow read, write: if false; }
+    match /appointment_slots/{documentId} { allow read, write: if false; }
+    match /history_access_requests/{documentId} { allow read, write: if false; }
+    match /notifications/{documentId} { allow read, write: if false; }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
