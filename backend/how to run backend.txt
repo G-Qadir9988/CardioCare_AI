@@ -7,15 +7,20 @@
 ------------------------------------------------------------------------------------------------------------------------------------
 
 
-1) download .json file from firebase 
-2) then rename this file to "serviceAccountKey.json"
+1) Download service account .json file from Firebase Project Settings > Service Accounts.
+2) Rename this file to "serviceAccountKey.json".
+3) Place this file inside backend folder.
+4) Never push serviceAccountKey.json or .env to GitHub.
 
 ------------------------------------------------------------------------------------------------------------------------------------
                                             gemini api key setup
 ------------------------------------------------------------------------------------------------------------------------------------
 
-1) generate your gemini api key
-2) then add this key in backend/.env
+1) Generate your Gemini API key.
+2) Add these variables in backend/.env (keep existing valid values):
+
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_MODEL=gemini-3.5-flash
 
 ------------------------------------------------------------------------------------------------------------------------------------
                                     packages to be installed in backend folder

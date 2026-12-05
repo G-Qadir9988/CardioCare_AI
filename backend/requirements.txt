@@ -7,6 +7,7 @@ firebase-admin==6.5.0
 
 # ===== ML (must match training environment) =====
 scikit-learn==1.6.1
+lightgbm==4.7.0
 
 numpy>=2.1.0
 pandas>=2.2.3
@@ -21,5 +22,5 @@ python-multipart==0.0.9
 tzdata>=2024.1
 
 # ===== google generativeai =====
-google-genai
+google-genai==3.6.1
 protobuf==5.29.6

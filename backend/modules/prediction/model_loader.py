@@ -1,16 +1,24 @@
+
 """
-Prediction Module - Model Loader
-Loads cardiocare_production_model.joblib ONCE when the server starts
-(not on every request -- that would be slow). Mirrors the loading logic
-from 09_Real_Life_Prediction.ipynb cell 2.
+CardioCare AI - Prediction Model Loader
+
+Loads the verified Fine-Tuned LightGBM production bundle.
+Matches Notebook 09 inference logic.
 """
 
 import os
 import logging
 import joblib
+import numpy as np
 import pandas as pd
 
-from config import MODEL_BUNDLE_PATH, RISK_LOW_THRESHOLD, RISK_MODERATE_THRESHOLD
+from sklearn.utils.validation import check_is_fitted
+
+from config import (
+    MODEL_BUNDLE_PATH,
+    RISK_LOW_THRESHOLD,
+    RISK_MODERATE_THRESHOLD,
+)
 
 logger = logging.getLogger("CardioCare_AI")
 
@@ -20,33 +28,86 @@ class InputValidationError(ValueError):
 
 
 class CVDPredictor:
-    """Wraps the trained Random Forest bundle + scaler + feature order."""
 
-    def __init__(self, bundle_path: str = MODEL_BUNDLE_PATH):
-        if not os.path.exists(bundle_path):
+    """Verified LightGBM model, scaler and feature order."""
+
+    def __init__(self, bundle_path=MODEL_BUNDLE_PATH):
+
+        if not os.path.isfile(bundle_path):
             raise FileNotFoundError(
-                f"Production model not found at {bundle_path}. "
-                "Make sure cardiocare_production_model.joblib is in backend/production/."
+                f"Production model not found: {bundle_path}"
             )
 
         bundle = joblib.load(bundle_path)
+
         self.model = bundle["model"]
         self.scaler = bundle["scaler"]
-        self.feature_names = bundle["feature_names"]
+        self.feature_names = list(bundle["feature_names"])
         self.model_card = bundle["model_card"]
 
+        expected_features = [
+            "age",
+            "gender",
+            "height",
+            "weight",
+            "ap_hi",
+            "ap_lo",
+            "cholesterol",
+            "gluc",
+            "smoke",
+            "alco",
+            "active",
+            "bmi",
+        ]
+
+        if self.feature_names != expected_features:
+            raise RuntimeError("Model feature order mismatch!")
+
+        check_is_fitted(self.model)
+        check_is_fitted(self.scaler)
+
+        if type(self.model).__name__ != "LGBMClassifier":
+            raise RuntimeError("Unexpected production model!")
+
+        if self.model.n_features_in_ != 12:
+            raise RuntimeError("Invalid model feature count!")
+
+        if self.scaler.n_features_in_ != 12:
+            raise RuntimeError("Invalid scaler feature count!")
+
+        for estimator in (self.model, self.scaler):
+            names = getattr(estimator, "feature_names_in_", None)
+            if names is not None and list(names) != self.feature_names:
+                raise RuntimeError("Estimator feature order mismatch!")
+
+        self.positive_index = list(
+            self.model.classes_
+        ).index(1)
+
         logger.info(
-            "Loaded production model '%s' | selected by %s=%.3f",
+            "Verified production model: %s",
             self.model_card["model_name"],
-            self.model_card["selection_metric"],
-            self.model_card["metrics_on_test_set"][self.model_card["selection_metric"]],
         )
 
+        logger.info(
+            "Evaluation accuracy: %.4f%%",
+            self.model_card["metrics_on_test_set"]["Accuracy"],
+        )
+
+        logger.info("All 12 model features verified.")
+
     def _engineer_features(self, record: dict) -> pd.DataFrame:
-        """Mirrors engineer_features() from 09_Real_Life_Prediction.ipynb exactly."""
-        bmi = record["weight_kg"] / ((record["height_cm"] / 100) ** 2)
+
+        # Age must be converted into days
+        age_days = record["age_years"] * 365.25
+
+        # BMI calculation
+        bmi = record["weight_kg"] / (
+            (record["height_cm"] / 100) ** 2
+        )
+
         row = {
-            "age": record["age_years"],
+            "age": age_days,
             "gender": record["gender"],
             "height": record["height_cm"],
             "weight": record["weight_kg"],
@@ -59,32 +120,53 @@ class CVDPredictor:
             "active": record["active"],
             "bmi": bmi,
         }
-        return pd.DataFrame([row])[self.feature_names]  # enforce training column order
+
+        raw_df = pd.DataFrame([row])[self.feature_names]
+
+        if not np.isfinite(raw_df.to_numpy(dtype=float)).all():
+            raise InputValidationError(
+                "Input contains invalid numerical values."
+            )
+
+        return raw_df
 
     def predict(self, record: dict) -> dict:
-        """Takes one raw patient record (dict) and returns a risk assessment."""
+
         raw_df = self._engineer_features(record)
-        scaled = self.scaler.transform(raw_df)
 
-        if hasattr(self.model, "predict_proba"):
-            proba = self.model.predict_proba(scaled)[:, 1][0]
-        else:
-            proba = float(self.model.predict(scaled)[0])
+        # Preserve feature names after scaling
+        scaled = pd.DataFrame(
+            self.scaler.transform(raw_df),
+            columns=self.feature_names,
+            index=raw_df.index,
+        )
 
+        proba = float(
+            self.model.predict_proba(scaled)[
+                0, self.positive_index
+            ]
+        )
+
+        if not np.isfinite(proba) or not 0 <= proba <= 1:
+            raise RuntimeError("Invalid model probability!")
+
+        # Application-defined risk bands
         if proba < RISK_LOW_THRESHOLD:
             risk_band = "Low"
+
         elif proba < RISK_MODERATE_THRESHOLD:
             risk_band = "Moderate"
+
         else:
             risk_band = "High"
 
         return {
-            "cvd_probability": round(float(proba), 4),
+            "cvd_probability": round(proba, 4),
             "risk_band": risk_band,
-            "predicted_class": int(proba > 0.5),
+            "predicted_class": int(proba >= 0.50),
             "model_used": self.model_card["model_name"],
         }
 
 
-# Single shared instance -- loaded once when this module is first imported
+# Load model once per backend process
 predictor = CVDPredictor()

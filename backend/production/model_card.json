@@ -8,7 +8,7 @@
     "Precision": 75.70502431118314,
     "Recall": 68.65079365079364,
     "F1": 72.00554956065977,
-    "ROC_AUC": 79.76
+    "ROC_AUC": 80.50784723614449
   },
   "feature_names": [
     "age",
@@ -24,6 +24,6 @@
     "active",
     "bmi"
   ],
-  "trained_at_utc": "2026-09-13T15:57:43.719884",
+  "trained_at_utc": "2026-12-01T19:38:37.459090",
   "scaler_path": "scaler.joblib"
 }
