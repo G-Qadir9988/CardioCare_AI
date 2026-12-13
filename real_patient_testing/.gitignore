@@ -1,0 +1,7 @@
+# Ignore all private patient records and generated results.
+*
+
+# Allow only approved testing code and documentation.
+!/.gitignore
+!/test_real_patients.py
+!/Real_Data_Patients_Automated_Testing.txt
