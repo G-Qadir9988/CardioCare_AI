@@ -1,0 +1,12 @@
+================================================================
+           Real Data Patients Automated Testing
+================================================================
+
+
+.\.venv\Scripts\Activate.ps1
+
+python .\real_patient_testing\test_real_patients.py --validate-only
+
+python .\real_patient_testing\test_real_patients.py
+
+python .\real_patient_testing\test_real_patients.py --matches-only
